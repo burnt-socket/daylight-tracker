@@ -20,8 +20,17 @@ export function getMonthStartTicks(dates: string[]): string[] {
   return dates.filter((d) => d.endsWith('-01'))
 }
 
+/**
+ * Minutes between two Open-Meteo local wall-clock times (`yyyy-MM-ddTHH:mm`, no offset).
+ * Both are parsed as UTC so the browser's own timezone/DST cannot skew the result.
+ */
 export function calcDurationMinutes(sunrise: string, sunset: string): number {
-  return differenceInMinutes(parseISO(sunset), parseISO(sunrise))
+  return differenceInMinutes(parseAsUtc(sunset), parseAsUtc(sunrise))
+}
+
+function parseAsUtc(iso: string): Date {
+  const hasOffset = /(Z|[+-]\d{2}:?\d{2})$/.test(iso)
+  return parseISO(hasOffset ? iso : `${iso}Z`)
 }
 
 export function formatDuration(minutes: number): string {

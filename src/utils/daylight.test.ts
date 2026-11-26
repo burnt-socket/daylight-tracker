@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import {
   calcDurationMinutes,
   formatDuration,
@@ -41,6 +41,33 @@ describe('getMonthStartTicks', () => {
 
   it('returns empty array for empty input', () => {
     expect(getMonthStartTicks([])).toEqual([])
+  })
+})
+
+describe('calcDurationMinutes across browser DST changes', () => {
+  const originalTz = process.env.TZ
+  beforeAll(() => {
+    // Browser in Finland: EET→EEST on 2026-03-29, EEST→EET on 2026-10-25
+    process.env.TZ = 'Europe/Helsinki'
+  })
+  afterAll(() => {
+    process.env.TZ = originalTz
+  })
+
+  it('returns 24h for a midnight-sun day spanning spring-forward', () => {
+    expect(calcDurationMinutes('2026-03-29T00:00', '2026-03-30T00:00')).toBe(1440)
+  })
+
+  it('returns 24h for a midnight-sun day spanning fall-back', () => {
+    expect(calcDurationMinutes('2026-10-25T00:00', '2026-10-26T00:00')).toBe(1440)
+  })
+
+  it('ignores browser DST hour when sunrise is before and sunset after the jump', () => {
+    expect(calcDurationMinutes('2026-03-29T02:30', '2026-03-29T20:00')).toBe(1050)
+  })
+
+  it('respects an explicit offset when one is present', () => {
+    expect(calcDurationMinutes('2026-03-29T00:00+02:00', '2026-03-30T00:00+03:00')).toBe(1380)
   })
 })
 
