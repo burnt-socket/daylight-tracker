@@ -5,6 +5,11 @@ on:
     branches:
       - main
 
+# Pins the Vercel project; without these, `vercel pull --yes` links by directory name
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
 jobs:
   deploy-prod:
     runs-on: ubuntu-latest
