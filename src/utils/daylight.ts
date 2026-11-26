@@ -15,6 +15,11 @@ export function getSolsticesAndEquinoxes(year: number): AstronomicalEvent[] {
   ]
 }
 
+/** Returns the first-of-month dates (`yyyy-MM-01`) from a list of ISO dates, for chart ticks. */
+export function getMonthStartTicks(dates: string[]): string[] {
+  return dates.filter((d) => d.endsWith('-01'))
+}
+
 export function calcDurationMinutes(sunrise: string, sunset: string): number {
   return differenceInMinutes(parseISO(sunset), parseISO(sunrise))
 }

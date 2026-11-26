@@ -5,7 +5,44 @@ import {
   formatDelta,
   minutesToHours,
   getSolsticesAndEquinoxes,
+  getMonthStartTicks,
 } from './daylight'
+
+describe('getMonthStartTicks', () => {
+  it('returns only first-of-month dates', () => {
+    const dates = ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2027-01-01']
+    expect(getMonthStartTicks(dates)).toEqual(['2026-12-01', '2027-01-01'])
+  })
+
+  it('handles year boundary Dec 31 → Jan 1', () => {
+    expect(getMonthStartTicks(['2026-12-31', '2027-01-01'])).toEqual(['2027-01-01'])
+  })
+
+  it('includes Mar 1 after leap day Feb 29', () => {
+    expect(getMonthStartTicks(['2028-02-28', '2028-02-29', '2028-03-01'])).toEqual(['2028-03-01'])
+  })
+
+  it('does not match day 01 inside other days like the 10th or 21st', () => {
+    expect(getMonthStartTicks(['2026-01-10', '2026-01-21', '2026-01-31'])).toEqual([])
+  })
+
+  it('returns 12 ticks for a full contiguous year of data', () => {
+    const dates: string[] = []
+    const d = new Date(Date.UTC(2026, 4, 26))
+    for (let i = 0; i < 366; i++) {
+      dates.push(d.toISOString().slice(0, 10))
+      d.setUTCDate(d.getUTCDate() + 1)
+    }
+    const ticks = getMonthStartTicks(dates)
+    expect(ticks).toHaveLength(12)
+    expect(ticks[0]).toBe('2026-06-01')
+    expect(ticks[ticks.length - 1]).toBe('2027-05-01')
+  })
+
+  it('returns empty array for empty input', () => {
+    expect(getMonthStartTicks([])).toEqual([])
+  })
+})
 
 describe('calcDurationMinutes', () => {
   it('calculates duration for a normal summer day', () => {

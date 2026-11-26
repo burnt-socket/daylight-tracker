@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { format, parseISO } from 'date-fns'
-import { minutesToHours, getSolsticesAndEquinoxes } from '@/utils/daylight'
+import { minutesToHours, getSolsticesAndEquinoxes, getMonthStartTicks } from '@/utils/daylight'
 import { useThemeStore } from '@/store/themeStore'
 import type { DaylightDay } from '@/types'
 
@@ -36,6 +36,7 @@ export function DaylightChart({ data }: Props) {
     date: d.date,
     hours: minutesToHours(d.durationMinutes),
   }))
+  const monthTicks = getMonthStartTicks(chartData.map((d) => d.date))
 
   const axisColor = isDark ? '#475569' : '#9ca3af'
   const tooltipBg = isDark ? '#1e293b' : '#ffffff'
@@ -63,7 +64,8 @@ export function DaylightChart({ data }: Props) {
             tickLine={false}
             axisLine={false}
             tick={{ fontSize: 11, fill: axisColor }}
-            interval={30}
+            ticks={monthTicks}
+            interval={0}
             tickFormatter={(value: string) => {
               try {
                 return format(parseISO(value), 'M')
