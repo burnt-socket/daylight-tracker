@@ -1,0 +1,44 @@
+import { formatDateEu } from '@/utils/format'
+import { formatDuration } from '@/utils/daylight'
+import type { ChartPoint } from '@/utils/chartData'
+import type { ChartTheme } from './chartTheme'
+
+interface Props {
+  active?: boolean
+  payload?: Array<{ payload: ChartPoint }>
+  theme: ChartTheme
+}
+
+/** Tooltip showing daylight plus cumulative time with each twilight phase. */
+export function ChartTooltip({ active, payload, theme }: Props) {
+  const point = payload?.[0]?.payload
+  if (!active || !point) return null
+  const rows: Array<[string, number]> = [['Daylight', point.daylightMin]]
+  if (point.twilight) {
+    rows.push(
+      ['+ civil twilight', point.twilight.civilMin],
+      ['+ nautical', point.twilight.nauticalMin],
+      ['+ astronomical', point.twilight.astronomicalMin]
+    )
+  }
+  return (
+    <div
+      className="rounded-lg px-3 py-2 text-xs shadow-md"
+      style={{
+        backgroundColor: theme.tooltipBg,
+        border: `1px solid ${theme.tooltipBorder}`,
+        color: theme.tooltipText,
+      }}
+    >
+      <p className="mb-1 font-semibold">{formatDateEu(point.date)}</p>
+      <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5">
+        {rows.map(([label, minutes], i) => (
+          <div key={label} className="contents">
+            <dt style={i > 0 ? { color: theme.tooltipMuted } : undefined}>{label}</dt>
+            <dd className="text-right tabular-nums">{formatDuration(minutes)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}

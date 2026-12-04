@@ -113,7 +113,10 @@ npm run test:coverage  # generates coverage/index.html
 | File                          | Tests | What they cover                                                                                                            |
 |-------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------|
 | `src/utils/daylight.test.ts`  | 36    | `calcDurationMinutes`, `formatDuration`, `formatDelta`, `minutesToHours`, `getSolsticesAndEquinoxes`, `getMonthStartTicks` |
-| `src/utils/format.test.ts`    | 12    | European dates (`d.M.yyyy`): `formatDateEu`, `formatDayMonthEu`, `formatWeekdayDateEu`, `formatDateTimeUtcEu`              |
+| `src/utils/format.test.ts`    | 17    | European dates (`d.M.yyyy`) and `formatClockAtOffset` (location-local clock times)                                         |
+| `src/utils/solar.test.ts`     | 20    | Solar position, day length per sun altitude, twilight event times, polar day/night, pole and leap-day edges                |
+| `src/utils/chartData.test.ts` | 8     | Chart rows: API daylight + stacked twilight bands, 24 h cap                                                                |
+| `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                          |
 | `src/utils/geocoding.test.ts` | 10    | `searchCities`, `reverseGeocode` (mocked axios)                                                                            |
 
 Tests use [Vitest](https://vitest.dev). No real API calls are made — the utility layer is pure functions with no network dependency.
@@ -190,8 +193,8 @@ public/
   apple-touch-icon.png      # iOS home screen icon 180×180
 src/
   components/
-    DaylightPanel/     # Today's sunrise/sunset card
-    DaylightChart/     # 12-month area chart with solstice/equinox markers
+    DaylightPanel/     # Today's sunrise/sunset card + civil dawn/dusk
+    DaylightChart/     # 12-month area chart: twilight bands, solstice/equinox markers, tooltip, legend
     LocationSearch/    # City search with autocomplete
     SettingsMenu/      # Gear popover with feature on/off checkboxes
     ThemeToggle/       # Dark/light mode button
@@ -210,6 +213,8 @@ src/
     daylight.test.ts   # unit tests
     format.ts          # European date formatting (d.M.yyyy)
     features.ts        # Feature registry, default + merged flags
+    solar.ts           # Local solar position: day length per sun altitude, twilight times
+    chartData.ts       # Chart rows (daylight + stacked twilight bands)
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx

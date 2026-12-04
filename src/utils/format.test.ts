@@ -4,6 +4,7 @@ import {
   formatDayMonthEu,
   formatWeekdayDateEu,
   formatDateTimeUtcEu,
+  formatClockAtOffset,
 } from './format'
 
 describe('formatDateEu', () => {
@@ -70,5 +71,28 @@ describe('formatDateTimeUtcEu', () => {
 
   it('returns invalid input unchanged', () => {
     expect(formatDateTimeUtcEu('garbage')).toBe('garbage')
+  })
+})
+
+describe('formatClockAtOffset', () => {
+  it('shifts a UTC instant to the location offset', () => {
+    expect(formatClockAtOffset(new Date('2026-12-04T07:02:00Z'), 2 * 3600)).toBe('09:02')
+  })
+
+  it('wraps past midnight', () => {
+    expect(formatClockAtOffset(new Date('2026-06-20T23:01:00Z'), 3 * 3600)).toBe('02:01')
+  })
+
+  it('handles negative offsets', () => {
+    expect(formatClockAtOffset(new Date('2026-12-04T12:03:00Z'), -5 * 3600)).toBe('07:03')
+  })
+
+  it('handles half-hour offsets', () => {
+    expect(formatClockAtOffset(new Date('2026-12-04T00:00:00Z'), 5.5 * 3600)).toBe('05:30')
+  })
+
+  it('returns a dash for missing or invalid instants', () => {
+    expect(formatClockAtOffset(null, 0)).toBe('—')
+    expect(formatClockAtOffset(new Date('nope'), 0)).toBe('—')
   })
 })

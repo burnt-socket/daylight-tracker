@@ -70,8 +70,7 @@ export function LocationSearch({ onSelect }: Props) {
     }
   }
 
-  const activeOptionId =
-    activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
+  const activeOptionId = activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
 
   return (
     <div className="relative">

@@ -17,6 +17,8 @@ export interface DaylightDay {
 
 export interface DaylightToday extends DaylightDay {
   deltaMinutes: number
+  /** Location's UTC offset (Open-Meteo `utc_offset_seconds`), for local clock times. */
+  utcOffsetSeconds: number
 }
 
 export interface GeocodingResult {

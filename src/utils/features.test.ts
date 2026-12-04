@@ -24,6 +24,12 @@ describe('mergeFeatureFlags', () => {
     expect(mergeFeatureFlags({ seasonMarkers: false }).seasonMarkers).toBe(false)
   })
 
+  it('gives flags newer than the stored state their default', () => {
+    const merged = mergeFeatureFlags({ seasonMarkers: false })
+    expect(merged.seasonMarkers).toBe(false)
+    expect(merged.twilight).toBe(true)
+  })
+
   it('ignores non-boolean values', () => {
     expect(mergeFeatureFlags({ seasonMarkers: 'no' }).seasonMarkers).toBe(true)
   })

@@ -3,6 +3,7 @@
  * lists exactly these, so a checkbox never appears before its feature exists.
  */
 export const FEATURES = [
+  { key: 'twilight', label: 'Twilight bands', defaultOn: true },
   { key: 'seasonMarkers', label: 'Solstice & equinox markers', defaultOn: true },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; defaultOn: boolean }>
 
