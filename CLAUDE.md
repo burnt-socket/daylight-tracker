@@ -126,7 +126,7 @@ Claude Code should:
 
 ## Quality Gates (must pass before merging)
 
-- Zero TypeScript errors (`tsc --noEmit` clean)
+- Zero TypeScript errors (`npm run typecheck` clean — checks both `tsconfig.app.json` and `tsconfig.node.json`; plain `tsc --noEmit` on the root config checks nothing)
 - ESLint: zero warnings
 - Vitest coverage >80% on `src/utils/`
 - Lighthouse: Performance >90, Accessibility >95
