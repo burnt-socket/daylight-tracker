@@ -3,6 +3,7 @@ import {
   calcDurationMinutes,
   formatDuration,
   formatDelta,
+  formatDurationDiff,
   minutesToHours,
   getSolsticesAndEquinoxes,
   getMonthStartTicks,
@@ -197,5 +198,23 @@ describe('getSolsticesAndEquinoxes', () => {
   it('each event has a non-empty label', () => {
     const events = getSolsticesAndEquinoxes(2024)
     events.forEach((e) => expect(e.label.length).toBeGreaterThan(0))
+  })
+})
+
+describe('formatDurationDiff', () => {
+  it('formats longer differences with hours', () => {
+    expect(formatDurationDiff(133)).toBe('+2h 13m')
+  })
+
+  it('formats sub-hour differences in minutes only', () => {
+    expect(formatDurationDiff(-25)).toBe('−25m')
+  })
+
+  it('formats exactly one hour', () => {
+    expect(formatDurationDiff(-60)).toBe('−1h 0m')
+  })
+
+  it('formats zero as ±0m', () => {
+    expect(formatDurationDiff(0)).toBe('±0m')
   })
 })

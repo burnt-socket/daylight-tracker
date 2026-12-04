@@ -110,16 +110,16 @@ npm run test:coverage  # generates coverage/index.html
 
 ### What is tested
 
-| File                          | Tests | What they cover                                                                                                            |
-|-------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------|
-| `src/utils/daylight.test.ts`  | 36    | `calcDurationMinutes`, `formatDuration`, `formatDelta`, `minutesToHours`, `getSolsticesAndEquinoxes`, `getMonthStartTicks` |
-| `src/utils/format.test.ts`    | 17    | European dates (`d.M.yyyy`) and `formatClockAtOffset` (location-local clock times)                                         |
-| `src/utils/solar.test.ts`     | 20    | Solar position, day length per sun altitude, twilight event times, polar day/night, pole and leap-day edges                |
-| `src/utils/chartData.test.ts` | 8     | Chart rows: API daylight + stacked twilight bands, 24 h cap                                                                |
-| `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                          |
-| `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                      |
-| `src/utils/location.test.ts`  | 10    | `locationKey` (rounding, sign, −0) and favorites list add/dedupe/limit/remove                                              |
-| `src/utils/geocoding.test.ts` | 10    | `searchCities`, `reverseGeocode` (mocked axios)                                                                            |
+| File                          | Tests | What they cover                                                                                                           |
+|-------------------------------|-------|---------------------------------------------------------------------------------------------------------------------------|
+| `src/utils/daylight.test.ts`  | 40    | `calcDurationMinutes`, `formatDuration(Diff)`, `formatDelta`, `minutesToHours`, solstices/equinoxes, `getMonthStartTicks` |
+| `src/utils/format.test.ts`    | 17    | European dates (`d.M.yyyy`) and `formatClockAtOffset` (location-local clock times)                                        |
+| `src/utils/solar.test.ts`     | 20    | Solar position, day length per sun altitude, twilight event times, polar day/night, pole and leap-day edges               |
+| `src/utils/chartData.test.ts` | 13    | Chart rows: API daylight + stacked twilight bands, 24 h cap, compare-city join by date                                    |
+| `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                         |
+| `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                     |
+| `src/utils/location.test.ts`  | 10    | `locationKey` (rounding, sign, −0) and favorites list add/dedupe/limit/remove                                             |
+| `src/utils/geocoding.test.ts` | 10    | `searchCities`, `reverseGeocode` (mocked axios)                                                                           |
 
 Tests use [Vitest](https://vitest.dev). No real API calls are made — the utility layer is pure functions with no network dependency.
 
@@ -198,7 +198,8 @@ src/
     DaylightPanel/     # Today's sunrise/sunset card + civil dawn/dusk
     FavoriteToggle/    # Star button: save/unsave the current place
     FavoritesMenu/     # Header popover listing saved places
-    DaylightChart/     # 12-month area chart: twilight bands, same-daylight hover line, markers, tooltip, legend
+    DaylightChart/     # 12-month area chart: twilight bands, compare line, same-daylight hover line, markers, tooltip, legend
+    CompareCard/       # Second city: picker (search + favorite chips) or today's figures vs main
     LocationSearch/    # City search with autocomplete
     SettingsMenu/      # Gear popover with feature on/off checkboxes
     ThemeToggle/       # Dark/light mode button
@@ -208,11 +209,13 @@ src/
     useDaylightToday.ts    # Today's data via React Query
     useDaylightYear.ts     # 12-month data via React Query
     useDismiss.ts          # Esc / outside-click close for popovers
+    useCompare.ts          # Compare city store + its today/year queries (off when flag off)
   store/
     locationStore.ts   # Zustand: coordinates + city name (persisted)
     themeStore.ts      # Zustand: dark/light preference (persisted)
     settingsStore.ts   # Zustand: feature on/off flags (persisted)
     favoritesStore.ts  # Zustand: saved places, max 10 (persisted)
+    compareStore.ts    # Zustand: comparison city (persisted)
   utils/
     daylight.ts        # Pure functions: duration, delta, formatting, astronomical events
     daylight.test.ts   # unit tests

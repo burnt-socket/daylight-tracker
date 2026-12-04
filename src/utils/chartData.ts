@@ -18,6 +18,9 @@ export interface ChartPoint {
   civilBand?: number
   nauticalBand?: number
   astronomicalBand?: number
+  /** Comparison city's daylight on the same local date. */
+  compareHours?: number
+  compareMin?: number
 }
 
 /** Cumulative twilight totals for a date and latitude, from the local solar calculation. */
@@ -59,4 +62,17 @@ export function buildChartPoints(days: DaylightDay[], twilightLat: number | null
 
 function clampTop(minutes: number, floor: number): number {
   return Math.min(1440, Math.max(floor, minutes))
+}
+
+/**
+ * Joins a comparison city's days onto chart rows by local date. Dates missing on either
+ * side stay empty (a gap in the line), never zero.
+ */
+export function addCompareSeries(points: ChartPoint[], compareDays: DaylightDay[]): ChartPoint[] {
+  const byDate = new Map(compareDays.map((d) => [d.date, d.durationMinutes]))
+  return points.map((p) => {
+    const minutes = byDate.get(p.date)
+    if (minutes === undefined) return p
+    return { ...p, compareMin: minutes, compareHours: minutesToHours(minutes) }
+  })
 }

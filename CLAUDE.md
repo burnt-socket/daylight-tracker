@@ -97,7 +97,7 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 ## State Management Patterns
 
 - **Zustand** — persisted global state only. Current stores: `location` (`{ lat, lon, cityName, country }`),
-  `theme`, `settings` (feature flags), `favorites`. Planned (see roadmap): `compare`.
+  `theme`, `settings` (feature flags), `favorites`, `compare`.
   New stores get their own file in `src/store/` and a `daylight-*` localStorage key
 - **React Query** — all async data fetching; cache today's data for 10 min, year data for 1 hour
 - Keep component state local unless it needs to survive navigation or be shared
@@ -147,7 +147,7 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 | 3 ✅  | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
 | 4 ✅  | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
 | 5 ✅  | Favorite places          | `burntsocket/feat/favorites`     | none                        |
-| 6     | Compare with other city  | `burntsocket/feat/compare`       | none                        |
+| 6 ✅  | Compare with other city  | `burntsocket/feat/compare`       | none                        |
 | 7     | Pick location from map   | `burntsocket/feat/map-picker`    | leaflet, react-leaflet      |
 
 ### Cross-cutting rules
@@ -185,7 +185,7 @@ Planned registry entries (✅ = registered):
 | `mirrorHover`   | Same-daylight day on hover ✅   | on      |
 | `seasonMarkers` | Solstice & equinox markers ✅   | on      |
 | `favorites`     | Favorite places ✅              | on      |
-| `compare`       | Compare with another city       | off     |
+| `compare`       | Compare with another city ✅    | off     |
 | `mapPicker`     | Choose location from map        | on      |
 
 - `src/components/SettingsMenu/`: gear button (`aria-expanded`, `aria-controls`) opening a popover
@@ -256,7 +256,11 @@ Planned registry entries (✅ = registered):
 - `src/components/CompareCard/`: below the main panel — picker (search / favorites / map) when
   empty; otherwise city, sunrise, sunset, duration, difference vs main ("+2h 13m vs Helsinki"),
   swap and close buttons.
-- Tests: `mergeSeries` (equal ranges, offset ranges, empty compare), difference formatting.
+- Implemented: `addCompareSeries` (instead of `mergeSeries`) in `chartData.ts`; compare series is an
+  unfilled `<Area>` (AreaChart ignores `<Line>`); `useCompare` hook bundles store + both queries;
+  "Change" clears the city back to the picker (search + favorite chips); turning the flag off hides
+  the card and line. Legend is now generic `ChartLegend.tsx`. Light teal is `#0f766e` (AA on white).
+- Tests: `addCompareSeries` (join, gaps, out-of-range, real zero, empty), `formatDurationDiff`.
 
 ### Phase 7 — Choose location from map
 - **New deps — ask the user to run**: `npm install leaflet react-leaflet` and

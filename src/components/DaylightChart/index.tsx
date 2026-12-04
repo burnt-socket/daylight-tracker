@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { format, parseISO } from 'date-fns'
 import { getSolsticesAndEquinoxes, getMonthStartTicks } from '@/utils/daylight'
-import { buildChartPoints } from '@/utils/chartData'
+import { addCompareSeries, buildChartPoints } from '@/utils/chartData'
 import { getMirrorDate } from '@/utils/mirror'
 import { formatDayMonthEu } from '@/utils/format'
 import type { ChartPoint } from '@/utils/chartData'
@@ -21,24 +21,28 @@ import type { DaylightDay } from '@/types'
 import { chartTheme, TWILIGHT_BANDS } from './chartTheme'
 import type { ChartTheme } from './chartTheme'
 import { ChartTooltip } from './ChartTooltip'
-import { TwilightLegend } from './TwilightLegend'
+import { ChartLegend } from './ChartLegend'
 
 interface Props {
   data: DaylightDay[]
   /** Latitude of the location, needed for the twilight calculation. */
   lat: number
+  mainName: string
+  /** Second city drawn as a line on the same axes. */
+  compare?: { name: string; data: DaylightDay[] }
 }
 
-export function DaylightChart({ data, lat }: Props) {
+export function DaylightChart({ data, lat, mainName, compare }: Props) {
   const isDark = useThemeStore((s) => s.theme) === 'dark'
   const showTwilight = useFeature('twilight')
   const showSeasonMarkers = useFeature('seasonMarkers')
   const showMirror = useFeature('mirrorHover')
   const theme = chartTheme(isDark)
-  const chartData = useMemo(
-    () => buildChartPoints(data, showTwilight ? lat : null),
-    [data, lat, showTwilight]
-  )
+  const compareData = compare?.data
+  const chartData = useMemo(() => {
+    const points = buildChartPoints(data, showTwilight ? lat : null)
+    return compareData ? addCompareSeries(points, compareData) : points
+  }, [data, lat, showTwilight, compareData])
   const monthTicks = useMemo(() => getMonthStartTicks(chartData.map((d) => d.date)), [chartData])
   const [hoveredDate, setHoveredDate] = useState<string | null>(null)
   const mirror = showMirror ? findMirrorPoint(chartData, hoveredDate) : undefined
@@ -83,7 +87,16 @@ export function DaylightChart({ data, lat }: Props) {
               ? { domain: [0, 24], ticks: [0, 6, 12, 18, 24], allowDataOverflow: true }
               : {})}
           />
-          <Tooltip content={<ChartTooltip theme={theme} mirror={mirror} />} />
+          <Tooltip
+            content={
+              <ChartTooltip
+                theme={theme}
+                mirror={mirror}
+                mainName={mainName}
+                compareName={compare?.name}
+              />
+            }
+          />
           <Area
             type="monotone"
             dataKey="hours"
@@ -96,6 +109,7 @@ export function DaylightChart({ data, lat }: Props) {
             isAnimationActive={false}
           />
           {showTwilight && renderTwilightAreas(theme)}
+          {compare && renderCompareLine(compare.name, theme)}
           {showSeasonMarkers && renderSeasonMarkers(chartData, theme)}
           {mirror && (
             <ReferenceLine
@@ -124,7 +138,14 @@ export function DaylightChart({ data, lat }: Props) {
           />
         </AreaChart>
       </ResponsiveContainer>
-      {showTwilight && <TwilightLegend theme={theme} />}
+      {(showTwilight || compare) && (
+        <ChartLegend
+          theme={theme}
+          mainLabel={compare ? mainName : 'Daylight'}
+          compareLabel={compare?.name}
+          twilight={showTwilight}
+        />
+      )}
     </section>
   )
 }
@@ -154,6 +175,23 @@ function renderTwilightAreas(theme: ChartTheme) {
       isAnimationActive={false}
     />
   ))
+}
+
+/** Comparison city as an unfilled line, outside the twilight stack. */
+function renderCompareLine(name: string, theme: ChartTheme) {
+  return (
+    <Area
+      type="monotone"
+      dataKey="compareHours"
+      name={name}
+      stroke={theme.compare}
+      strokeWidth={2}
+      fill="none"
+      dot={false}
+      activeDot={{ r: 4, fill: theme.compare, strokeWidth: 0 }}
+      isAnimationActive={false}
+    />
+  )
 }
 
 /** Solstice/equinox dots that fall within the chart's date range. */
