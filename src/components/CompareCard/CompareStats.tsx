@@ -1,5 +1,7 @@
-import { format, parseISO } from 'date-fns'
 import { formatDuration, formatDurationDiff } from '@/utils/daylight'
+import { getPolarState } from '@/utils/polar'
+import { PolarNotice } from '@/components/ui/PolarNotice'
+import { SunTime } from '@/components/ui/SunTime'
 import type { DaylightToday, Location } from '@/types'
 
 interface Props {
@@ -16,6 +18,7 @@ const SMALL_BUTTON =
 
 /** Comparison city's sunrise, sunset, duration and difference vs the main city. */
 export function CompareStats({ main, mainToday, compare, compareToday, onClear, onSwap }: Props) {
+  const polar = compareToday ? getPolarState(compareToday.durationMinutes) : null
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-2">
@@ -40,10 +43,17 @@ export function CompareStats({ main, mainToday, compare, compareToday, onClear, 
           </button>
         </div>
       </header>
+      {compareToday && polar && (
+        <PolarNotice state={polar} date={compareToday.date} lat={compare.lat} />
+      )}
       {compareToday ? (
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
-          <Stat label="Sunrise">{format(parseISO(compareToday.sunrise), 'HH:mm')}</Stat>
-          <Stat label="Sunset">{format(parseISO(compareToday.sunset), 'HH:mm')}</Stat>
+          <Stat label="Sunrise">
+            <SunTime iso={compareToday.sunrise} polar={polar !== null} />
+          </Stat>
+          <Stat label="Sunset">
+            <SunTime iso={compareToday.sunset} polar={polar !== null} />
+          </Stat>
           <Stat label="Duration">{formatDuration(compareToday.durationMinutes)}</Stat>
           <Stat label={`vs ${main.cityName}`}>
             {formatDurationDiff(compareToday.durationMinutes - mainToday.durationMinutes)}
