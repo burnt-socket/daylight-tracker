@@ -37,3 +37,17 @@ export function formatClockAtOffset(utc: Date | null, offsetSeconds: number): st
   if (!utc || Number.isNaN(utc.getTime())) return '—'
   return new Date(utc.getTime() + offsetSeconds * 1000).toISOString().slice(11, 16)
 }
+
+/** Relative day phrase: `today`, `tomorrow`, `in 17 days`; past values read `now` (ongoing). */
+export function formatDaysUntil(days: number): string {
+  if (days < 0) return 'now'
+  if (days === 0) return 'today'
+  if (days === 1) return 'tomorrow'
+  return `in ${days} days`
+}
+
+/** `18.5.–25.7.2027`, or both years when they differ: `28.11.2026–14.1.2027`. */
+export function formatDateRangeEu(from: string, to: string): string {
+  const sameYear = from.slice(0, 4) === to.slice(0, 4)
+  return `${sameYear ? formatDayMonthEu(from) : formatDateEu(from)}–${formatDateEu(to)}`
+}

@@ -5,6 +5,8 @@ import {
   formatWeekdayDateEu,
   formatDateTimeUtcEu,
   formatClockAtOffset,
+  formatDaysUntil,
+  formatDateRangeEu,
 } from './format'
 
 describe('formatDateEu', () => {
@@ -94,5 +96,27 @@ describe('formatClockAtOffset', () => {
   it('returns a dash for missing or invalid instants', () => {
     expect(formatClockAtOffset(null, 0)).toBe('—')
     expect(formatClockAtOffset(new Date('nope'), 0)).toBe('—')
+  })
+})
+
+describe('formatDaysUntil', () => {
+  it('phrases today, tomorrow and later days', () => {
+    expect(formatDaysUntil(0)).toBe('today')
+    expect(formatDaysUntil(1)).toBe('tomorrow')
+    expect(formatDaysUntil(17)).toBe('in 17 days')
+  })
+
+  it('reads negative values as ongoing', () => {
+    expect(formatDaysUntil(-3)).toBe('now')
+  })
+})
+
+describe('formatDateRangeEu', () => {
+  it('writes the year once within a year', () => {
+    expect(formatDateRangeEu('2027-05-18', '2027-07-25')).toBe('18.5.–25.7.2027')
+  })
+
+  it('writes both years across a year boundary', () => {
+    expect(formatDateRangeEu('2026-11-28', '2027-01-14')).toBe('28.11.2026–14.1.2027')
   })
 })

@@ -114,13 +114,14 @@ npm run test:coverage  # generates coverage/index.html
 | File                          | Tests | What they cover                                                                                                           |
 |-------------------------------|-------|---------------------------------------------------------------------------------------------------------------------------|
 | `src/utils/daylight.test.ts`  | 40    | `calcDurationMinutes`, `formatDuration(Diff)`, `formatDelta`, `minutesToHours`, solstices/equinoxes, `getMonthStartTicks` |
-| `src/utils/format.test.ts`    | 17    | European dates (`d.M.yyyy`) and `formatClockAtOffset` (location-local clock times)                                        |
+| `src/utils/format.test.ts`    | 21    | European dates (`d.M.yyyy`), date ranges, `formatClockAtOffset`, `formatDaysUntil`                                        |
 | `src/utils/solar.test.ts`     | 20    | Solar position, day length per sun altitude, twilight event times, polar day/night, pole and leap-day edges               |
 | `src/utils/chartData.test.ts` | 13    | Chart rows: API daylight + stacked twilight bands, 24 h cap, compare-city join by date                                    |
 | `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                         |
 | `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                     |
-| `src/utils/polar.test.ts`     | 10    | Polar night / midnight sun detection and end date (Tromsø, Antarctica, North Pole)                                        |
+| `src/utils/polar.test.ts`     | 13    | Polar night / midnight sun detection, end date and full period bounds (Tromsø, Antarctica, North Pole)                    |
 | `src/utils/share.test.ts`     | 18    | Share link build/parse round-trip incl. comparison city, rounding, escaping, range checks, param stripping                |
+| `src/utils/stats.test.ts`     | 9     | Upcoming solstices/equinoxes, longest/shortest day per hemisphere, polar periods, equator tie                             |
 | `src/utils/location.test.ts`  | 13    | `locationKey` (rounding, sign, −0), favorites list add/dedupe/limit/remove, `formatCoords`                                |
 | `src/utils/geocoding.test.ts` | 12    | `searchCities`, `reverseGeocode` (mocked axios; town/village/municipality fallbacks, address-less sea response)           |
 
@@ -202,6 +203,7 @@ src/
     FavoriteToggle/    # Star button: save/unsave the current place
     FavoritesMenu/     # Header popover listing saved places
     ShareButton/       # Share link (incl. comparison city): native share sheet or copy to clipboard
+    StatsPanel/        # Year at a glance: longest/shortest day, next equinox, yearly swing
     DaylightChart/     # 12-month area chart: twilight bands, compare line, same-daylight hover line, markers, details readout, legend
     CompareCard/       # Second city: picker (search + favorite chips + map) or today's figures vs main
     MapPicker/         # Map dialog (Leaflet + OSM tiles, lazy-loaded) with lat/lon inputs
@@ -234,6 +236,7 @@ src/
     location.ts        # Location identity key, favorites list operations, coordinate labels
     polar.ts           # Polar night / midnight sun detection and end date
     share.ts           # Share link build / parse / strip
+    stats.ts           # Year stats: upcoming solstices/equinoxes, extremes, polar periods
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx

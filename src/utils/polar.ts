@@ -24,12 +24,43 @@ export const POLAR_LABEL: Record<PolarState, string> = {
  * calculation; `null` if it doesn't end within a year (safety guard — never on Earth).
  */
 export function polarPeriodEnd(isoDate: string, lat: number, state: PolarState): string | null {
-  const start = Date.parse(`${isoDate}T00:00:00Z`)
-  if (Number.isNaN(start)) return null
+  return scanUntilStateChanges(isoDate, lat, state, 1)
+}
+
+/**
+ * First and last day of the polar period around `isoDate` (which must itself be in `state`).
+ * `null` if either edge isn't found within a year.
+ */
+export function polarPeriodBounds(
+  isoDate: string,
+  lat: number,
+  state: PolarState
+): { from: string; to: string; days: number } | null {
+  const before = scanUntilStateChanges(isoDate, lat, state, -1)
+  const after = scanUntilStateChanges(isoDate, lat, state, 1)
+  if (!before || !after) return null
+  const from = shiftDays(before, 1)
+  const to = shiftDays(after, -1)
+  const days = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1
+  return { from, to, days }
+}
+
+/** Walks day by day (`step` ±1) from `isoDate`; returns the first date not in `state`. */
+function scanUntilStateChanges(
+  isoDate: string,
+  lat: number,
+  state: PolarState,
+  step: 1 | -1
+): string | null {
+  if (Number.isNaN(Date.parse(`${isoDate}T00:00:00Z`))) return null
   for (let i = 1; i <= MAX_SCAN_DAYS; i++) {
-    const date = new Date(start + i * 86_400_000).toISOString().slice(0, 10)
+    const date = shiftDays(isoDate, i * step)
     const length = dayLengthMinutes(date, lat, SUN_ALTITUDE.sunrise)
     if (getPolarState(length) !== state) return date
   }
   return null
+}
+
+function shiftDays(isoDate: string, days: number): string {
+  return new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
 }
