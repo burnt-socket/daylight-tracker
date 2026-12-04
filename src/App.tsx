@@ -15,6 +15,7 @@ import { SettingsMenu } from '@/components/SettingsMenu'
 import { FavoritesMenu } from '@/components/FavoritesMenu'
 import { CompareCard } from '@/components/CompareCard'
 import { MapPicker } from '@/components/MapPicker'
+import { StatsPanel } from '@/components/StatsPanel'
 import { useCompare } from '@/hooks/useCompare'
 import { useSharedLocation } from '@/hooks/useSharedLocation'
 import { useFeature } from '@/store/settingsStore'
@@ -27,6 +28,7 @@ export default function App() {
   const { theme } = useThemeStore()
   const showFavorites = useFeature('favorites')
   const showMapPicker = useFeature('mapPicker')
+  const showStats = useFeature('stats')
 
   const coords = location ?? (geo.status === 'success' ? geo.coords : null)
   const { data: today, isLoading: todayLoading } = useDaylightToday(coords)
@@ -116,6 +118,12 @@ export default function App() {
               />
             ) : null}
           </ErrorBoundary>
+
+          {showStats && coords && today && (
+            <ErrorBoundary>
+              <StatsPanel lat={coords.lat} today={today.date} />
+            </ErrorBoundary>
+          )}
         </main>
 
         <footer className="mx-auto max-w-2xl px-4 pb-6 text-center text-xs text-gray-400 dark:text-slate-600">

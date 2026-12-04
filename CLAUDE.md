@@ -88,6 +88,14 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 - End date from `polarPeriodEnd()` (local solar calc, scans ≤ 366 days); matches the Open-Meteo
   archive's end dates for Tromsø exactly.
 
+### Year at a Glance (stats panel)
+- `src/utils/stats.ts` `yearStats(today, lat)`: upcoming June/December solstice day lengths from
+  the local solar calc (offline, no year data needed) → longest/shortest (June wins an equator
+  tie), next equinox, yearly swing. `today` is the location-local date from the forecast API.
+- Polar extremes report the whole period via `polarPeriodBounds` (scan ≤ 366 days each way) and
+  `startsIn` (< 0 = under way → "now"). Cross-year ranges show both years (`formatDateRangeEu`).
+- Values can differ by ~1 min from the API figures in the today card (calc vs API).
+
 ### Share Links
 - Format `/?lat=60.17&lon=24.94&name=Helsinki&country=Finland` (`src/utils/share.ts`); coordinates
   rounded to 2 decimals (~1 km) so geolocated users don't leak an exact spot. Name is optional.
@@ -220,6 +228,7 @@ Planned registry entries (✅ = registered):
 | `compare`       | Compare with another city ✅    | off     |
 | `mapPicker`     | Choose location from map ✅     | on      |
 | `share`         | Share button ✅                 | on      |
+| `stats`         | Year at a glance ✅             | on      |
 
 - `src/components/SettingsMenu/`: gear button (`aria-expanded`, `aria-controls`) opening a popover
   with a `<fieldset><legend>Features</legend>` of native checkboxes. Esc / outside click closes
@@ -321,7 +330,6 @@ Planned registry entries (✅ = registered):
 
 ### Backlog (unplanned)
 - **Notifications**: optional browser notification at sunrise/sunset
-- **Stats panel**: longest/shortest day, days until next solstice
 - `solar.ts` could replace both archive requests entirely (fully offline curve) — revisit after Phase 3
 
 ---

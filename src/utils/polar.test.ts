@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getPolarState, polarPeriodEnd, POLAR_LABEL } from './polar'
+import { getPolarState, polarPeriodBounds, polarPeriodEnd, POLAR_LABEL } from './polar'
 
 const TROMSO_LAT = 69.65
 
@@ -49,5 +49,28 @@ describe('polarPeriodEnd', () => {
 
   it('returns null for an invalid date', () => {
     expect(polarPeriodEnd('nope', TROMSO_LAT, 'polar-night')).toBeNull()
+  })
+})
+
+describe('polarPeriodBounds', () => {
+  // Reference (Open-Meteo archive, Tromsø): last daylight 27.11.2025 by the calc → polar night
+  // 27.11.2025–14.1.2026; midnight sun 18.5.–25.7.2026
+  it('finds the whole polar night around the December solstice', () => {
+    const run = polarPeriodBounds('2025-12-21', TROMSO_LAT, 'polar-night')
+    expect(run?.to).toBe('2026-01-14')
+    expect(run?.from).toMatch(/^2025-11-2[6-8]$/)
+    expect(run!.days).toBeGreaterThan(45)
+  })
+
+  it('finds the whole midnight-sun period around the June solstice', () => {
+    expect(polarPeriodBounds('2026-06-21', TROMSO_LAT, 'midnight-sun')).toEqual({
+      from: '2026-05-18',
+      to: '2026-07-25',
+      days: 69,
+    })
+  })
+
+  it('returns null for an invalid date', () => {
+    expect(polarPeriodBounds('nope', TROMSO_LAT, 'polar-night')).toBeNull()
   })
 })
