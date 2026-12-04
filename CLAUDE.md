@@ -88,6 +88,16 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 - End date from `polarPeriodEnd()` (local solar calc, scans ≤ 366 days); matches the Open-Meteo
   archive's end dates for Tromsø exactly.
 
+### Share Links
+- Format `/?lat=60.17&lon=24.94&name=Helsinki&country=Finland` (`src/utils/share.ts`); coordinates
+  rounded to 2 decimals (~1 km) so geolocated users don't leak an exact spot. Name is optional.
+- `ShareButton` (today card header): `navigator.share` where available (cancel = AbortError,
+  ignored), else clipboard → "Link copied"; if both fail it shows the link to copy by hand.
+  Polar days share "Polar night in X today".
+- `useSharedLocation` (App): on load applies the link as the main location (persisted), then
+  `history.replaceState` strips share params — also invalid ones. Lat/lon-only links are set at
+  once with a coordinate name (so geolocation can't win the race) and renamed via reverse geocode.
+
 ### Chart Details Readout
 - No floating tooltip — it covered the curve once twilight/compare/mirror rows were added.
   `ChartReadout` sits under the plot in fixed lines (date + daylight / twilight / compare +
@@ -206,6 +216,7 @@ Planned registry entries (✅ = registered):
 | `favorites`     | Favorite places ✅              | on      |
 | `compare`       | Compare with another city ✅    | off     |
 | `mapPicker`     | Choose location from map ✅     | on      |
+| `share`         | Share button ✅                 | on      |
 
 - `src/components/SettingsMenu/`: gear button (`aria-expanded`, `aria-controls`) opening a popover
   with a `<fieldset><legend>Features</legend>` of native checkboxes. Esc / outside click closes
@@ -306,7 +317,6 @@ Planned registry entries (✅ = registered):
   overlay) — use `vercel dev`, or mock the route in Playwright checks.
 
 ### Backlog (unplanned)
-- **Share button**: `/?lat=60.17&lon=24.93` URL encoding
 - **Notifications**: optional browser notification at sunrise/sunset
 - **Stats panel**: longest/shortest day, days until next solstice
 - `solar.ts` could replace both archive requests entirely (fully offline curve) — revisit after Phase 3

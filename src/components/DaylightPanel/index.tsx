@@ -5,6 +5,7 @@ import { useFeature } from '@/store/settingsStore'
 import type { DaylightToday, Location } from '@/types'
 import { TwilightTimes } from './TwilightTimes'
 import { FavoriteToggle } from '@/components/FavoriteToggle'
+import { ShareButton } from '@/components/ShareButton'
 import { PolarNotice } from '@/components/ui/PolarNotice'
 import { SunTime } from '@/components/ui/SunTime'
 import { getPolarState } from '@/utils/polar'
@@ -17,6 +18,7 @@ interface Props {
 export function DaylightPanel({ data, location }: Props) {
   const showTwilight = useFeature('twilight')
   const showFavorites = useFeature('favorites')
+  const showShare = useFeature('share')
   const polar = getPolarState(data.durationMinutes)
   return (
     <section
@@ -34,6 +36,7 @@ export function DaylightPanel({ data, location }: Props) {
             ) : null}
           </h2>
           {showFavorites && <FavoriteToggle location={location} />}
+          {showShare && <ShareButton location={location} durationMinutes={data.durationMinutes} />}
         </div>
         <p className="mt-0.5 text-sm text-gray-400 dark:text-slate-500">
           {formatWeekdayDateEu(data.date)}
