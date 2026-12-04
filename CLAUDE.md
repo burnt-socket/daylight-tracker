@@ -91,11 +91,14 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 ### Share Links
 - Format `/?lat=60.17&lon=24.94&name=Helsinki&country=Finland` (`src/utils/share.ts`); coordinates
   rounded to 2 decimals (~1 km) so geolocated users don't leak an exact spot. Name is optional.
+- Comparison city uses the same fields with a `c` prefix (`clat`, `clon`, `cname`, `ccountry`).
+  Shared only while the compare flag is on and a city is set; an invalid/partial `c…` part is
+  dropped without affecting the main city. Opening such a link turns the compare flag on.
 - `ShareButton` (today card header): `navigator.share` where available (cancel = AbortError,
   ignored), else clipboard → "Link copied"; if both fail it shows the link to copy by hand.
   Polar days share "Polar night in X today".
 - `useSharedLocation` (App): on load applies the link as the main location (persisted), then
-  `history.replaceState` strips share params — also invalid ones. Lat/lon-only links are set at
+  `history.replaceState` strips share params (both prefixes) — also invalid ones. Lat/lon-only links are set at
   once with a coordinate name (so geolocation can't win the race) and renamed via reverse geocode.
 
 ### Chart Details Readout

@@ -1,14 +1,16 @@
 import { useEffect } from 'react'
 import { parseShareParams, stripShareParams } from '@/utils/share'
+import type { SharedLocation } from '@/utils/share'
 import { formatCoords } from '@/utils/location'
 import { reverseGeocode } from '@/utils/geocoding'
+import { useCompareStore } from '@/store/compareStore'
+import { useSettingsStore } from '@/store/settingsStore'
 import type { Location } from '@/types'
 
 /**
- * On first load, applies a share link (`?lat=…&lon=…[&name=…]`) as the main location, then
- * removes the params so a reload doesn't override later choices. Without a name the place
- * is set immediately (named by coordinates, so geolocation can't win a race) and renamed
- * once reverse geocoding answers.
+ * On first load, applies a share link: the main city, plus the comparison city if present
+ * (which also switches the compare feature on, so the shared view looks the same). Params
+ * are then stripped so a reload doesn't override later choices.
  */
 export function useSharedLocation(setLocation: (location: Location) => void) {
   useEffect(() => {
@@ -18,17 +20,29 @@ export function useSharedLocation(setLocation: (location: Location) => void) {
     if (cleaned !== pathname + search + hash) window.history.replaceState(null, '', cleaned)
     const shared = parseShareParams(search)
     if (!shared) return
-    const { lat, lon } = shared
-    setLocation({
-      lat,
-      lon,
-      cityName: shared.cityName ?? formatCoords(lat, lon),
-      country: shared.country ?? '',
-    })
-    if (!shared.cityName) {
-      reverseGeocode(lat, lon)
-        .then(setLocation)
-        .catch(() => {}) // keep the coordinate name
+    applyShared(shared.main, setLocation)
+    if (shared.compare) {
+      useSettingsStore.getState().setFeature('compare', true)
+      applyShared(shared.compare, useCompareStore.getState().setCompareLocation)
     }
   }, [setLocation])
+}
+
+/**
+ * Sets the place at once (named by coordinates when the link has no name, so geolocation
+ * can't win a race) and renames it once reverse geocoding answers.
+ */
+function applyShared(shared: SharedLocation, set: (location: Location) => void) {
+  const { lat, lon } = shared
+  set({
+    lat,
+    lon,
+    cityName: shared.cityName ?? formatCoords(lat, lon),
+    country: shared.country ?? '',
+  })
+  if (!shared.cityName) {
+    reverseGeocode(lat, lon)
+      .then(set)
+      .catch(() => {}) // keep the coordinate name
+  }
 }
