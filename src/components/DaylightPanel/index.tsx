@@ -5,6 +5,7 @@ import { formatWeekdayDateEu } from '@/utils/format'
 import { useFeature } from '@/store/settingsStore'
 import type { DaylightToday, Location } from '@/types'
 import { TwilightTimes } from './TwilightTimes'
+import { FavoriteToggle } from '@/components/FavoriteToggle'
 
 interface Props {
   data: DaylightToday
@@ -13,20 +14,24 @@ interface Props {
 
 export function DaylightPanel({ data, location }: Props) {
   const showTwilight = useFeature('twilight')
+  const showFavorites = useFeature('favorites')
   return (
     <section
       aria-label="Today's daylight information"
       className="animate-fade-in rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/5"
     >
       <header>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-          {location.cityName}
-          {location.country ? (
-            <span className="ml-2 text-sm font-normal text-gray-400 dark:text-slate-500">
-              {location.country}
-            </span>
-          ) : null}
-        </h2>
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {location.cityName}
+            {location.country ? (
+              <span className="ml-2 text-sm font-normal text-gray-400 dark:text-slate-500">
+                {location.country}
+              </span>
+            ) : null}
+          </h2>
+          {showFavorites && <FavoriteToggle location={location} />}
+        </div>
         <p className="mt-0.5 text-sm text-gray-400 dark:text-slate-500">
           {formatWeekdayDateEu(data.date)}
         </p>

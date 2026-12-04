@@ -5,6 +5,7 @@
 export const FEATURES = [
   { key: 'twilight', label: 'Twilight bands', defaultOn: true },
   { key: 'mirrorHover', label: 'Same-daylight day on hover', defaultOn: true },
+  { key: 'favorites', label: 'Favorite places', defaultOn: true },
   { key: 'seasonMarkers', label: 'Solstice & equinox markers', defaultOn: true },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; defaultOn: boolean }>
 

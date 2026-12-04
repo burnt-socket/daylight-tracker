@@ -12,6 +12,8 @@ import { DaylightChart } from '@/components/DaylightChart'
 import { LocationSearch } from '@/components/LocationSearch'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { SettingsMenu } from '@/components/SettingsMenu'
+import { FavoritesMenu } from '@/components/FavoritesMenu'
+import { useFeature } from '@/store/settingsStore'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
@@ -19,6 +21,7 @@ export default function App() {
   const geo = useGeolocation()
   const { location, setLocation } = useLocationStore()
   const { theme } = useThemeStore()
+  const showFavorites = useFeature('favorites')
 
   const coords = location ?? (geo.status === 'success' ? geo.coords : null)
   const { data: today, isLoading: todayLoading } = useDaylightToday(coords)
@@ -44,6 +47,7 @@ export default function App() {
           </div>
           <div className="ml-auto flex items-center gap-2">
             <LocationSearch onSelect={setLocation} />
+            {showFavorites && <FavoritesMenu onSelect={setLocation} />}
             <SettingsMenu />
             <ThemeToggle />
           </div>

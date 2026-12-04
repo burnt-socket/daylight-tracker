@@ -97,7 +97,7 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 ## State Management Patterns
 
 - **Zustand** — persisted global state only. Current stores: `location` (`{ lat, lon, cityName, country }`),
-  `theme`. Planned (see roadmap): `settings` (feature flags), `favorites`, `compare`.
+  `theme`, `settings` (feature flags), `favorites`. Planned (see roadmap): `compare`.
   New stores get their own file in `src/store/` and a `daylight-*` localStorage key
 - **React Query** — all async data fetching; cache today's data for 10 min, year data for 1 hour
 - Keep component state local unless it needs to survive navigation or be shared
@@ -146,7 +146,7 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 | 2 ✅  | Feature toggles          | `burntsocket/feat/feature-flags` | none                        |
 | 3 ✅  | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
 | 4 ✅  | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
-| 5     | Favorite places          | `burntsocket/feat/favorites`     | none                        |
+| 5 ✅  | Favorite places          | `burntsocket/feat/favorites`     | none                        |
 | 6     | Compare with other city  | `burntsocket/feat/compare`       | none                        |
 | 7     | Pick location from map   | `burntsocket/feat/map-picker`    | leaflet, react-leaflet      |
 
@@ -184,7 +184,7 @@ Planned registry entries (✅ = registered):
 | `twilight`      | Twilight bands ✅               | on      |
 | `mirrorHover`   | Same-daylight day on hover ✅   | on      |
 | `seasonMarkers` | Solstice & equinox markers ✅   | on      |
-| `favorites`     | Favorite places                 | on      |
+| `favorites`     | Favorite places ✅              | on      |
 | `compare`       | Compare with another city       | off     |
 | `mapPicker`     | Choose location from map        | on      |
 
@@ -239,7 +239,11 @@ Planned registry entries (✅ = registered):
 - Star toggle in `DaylightPanel` header (`aria-pressed`, label "Add Helsinki to favorites").
 - `src/components/FavoritesMenu/`: header menu button → list; selecting sets the main location,
   per-row remove button; when `compare` is on, each row also has a "Compare" action.
-- Tests: `locationKey` rounding/negatives, store add/dedupe/limit/remove.
+- Pure list ops (`addFavorite`, `removeFavorite`, `isFavorite`, `MAX_FAVORITES`) live in
+  `src/utils/location.ts`; the store only wraps them. `FavoriteToggle` disables at the limit.
+- Removing a row moves focus to the first remaining button (otherwise it drops to `<body>`).
+- Header icon buttons share `ICON_BUTTON_CLASS` (`src/components/ui/iconButton.ts`).
+- Tests: `locationKey` rounding/negatives/−0, add/dedupe/limit/remove.
 
 ### Phase 6 — Compare with another city
 - `src/store/compareStore.ts` (key `daylight-compare`): `compareLocation: Location | null`.

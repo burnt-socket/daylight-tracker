@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useSettingsStore } from '@/store/settingsStore'
 import { useDismiss } from '@/hooks/useDismiss'
 import { FEATURES } from '@/utils/features'
+import { ICON_BUTTON_CLASS } from '@/components/ui/iconButton'
 
 /** Gear button opening a popover with one checkbox per toggleable feature. */
 export function SettingsMenu() {
@@ -30,7 +31,7 @@ export function SettingsMenu() {
         aria-label="Settings"
         aria-expanded={open}
         aria-controls={panelId}
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:border-amber-300 hover:bg-amber-50 hover:text-amber-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:hover:text-amber-400"
+        className={ICON_BUTTON_CLASS}
       >
         <GearIcon />
       </button>
