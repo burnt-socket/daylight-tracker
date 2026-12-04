@@ -148,7 +148,7 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 | 4 ✅  | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
 | 5 ✅  | Favorite places          | `burntsocket/feat/favorites`     | none                        |
 | 6 ✅  | Compare with other city  | `burntsocket/feat/compare`       | none                        |
-| 7     | Pick location from map   | `burntsocket/feat/map-picker`    | leaflet, react-leaflet      |
+| 7 ✅  | Pick location from map   | `burntsocket/feat/map-picker`    | leaflet, react-leaflet      |
 
 ### Cross-cutting rules
 - Chart logic moves out of `DaylightChart/index.tsx` into pure, tested utils
@@ -186,7 +186,7 @@ Planned registry entries (✅ = registered):
 | `seasonMarkers` | Solstice & equinox markers ✅   | on      |
 | `favorites`     | Favorite places ✅              | on      |
 | `compare`       | Compare with another city ✅    | off     |
-| `mapPicker`     | Choose location from map        | on      |
+| `mapPicker`     | Choose location from map ✅     | on      |
 
 - `src/components/SettingsMenu/`: gear button (`aria-expanded`, `aria-controls`) opening a popover
   with a `<fieldset><legend>Features</legend>` of native checkboxes. Esc / outside click closes
@@ -276,6 +276,14 @@ Planned registry entries (✅ = registered):
   Dark mode: CSS filter on the tile pane.
 - `reverseGeocode` fallback when no city (sea, wilderness): coordinate label `60.17°N 24.94°E`
   via `formatCoords()` in `src/utils/location.ts` instead of `Unknown`.
+- Implemented: `MapPicker/index.tsx` (button + `<dialog>`, main bundle) lazy-loads `MapView.tsx`
+  (Leaflet + CSS, own ~46 kB gzip chunk). `TileLayer crossOrigin="anonymous"` so tile responses are
+  CORS (status 200), not opaque — opaque responses would inflate cache quota. `reverseGeocode`
+  tolerates Nominatim's address-less `{ "error": … }`; if the proxy fails the dialog still selects
+  the point, named by coordinates. Header search shrinks to `w-36` below `sm` so five controls fit
+  at 360 px. Compare card gets a "Pick on map" text button.
+- Dev note: plain `npm run dev` serves `/api/reverse-geocode` as the `.ts` source (Vite error
+  overlay) — use `vercel dev`, or mock the route in Playwright checks.
 
 ### Backlog (unplanned)
 - **Share button**: `/?lat=60.17&lon=24.93` URL encoding

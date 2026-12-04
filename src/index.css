@@ -17,3 +17,8 @@
     transform: translateY(0);
   }
 }
+
+/* Map picker: darken OSM tiles in dark mode */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
+}

@@ -23,8 +23,18 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          {
+            src: 'icon-maskable-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
       },
       workbox: {
@@ -44,6 +54,16 @@ export default defineConfig({
             urlPattern: /^https:\/\/geocoding-api\.open-meteo\.com\//,
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'open-meteo-geocoding', expiration: { maxAgeSeconds: 86400 } },
+          },
+          {
+            // OSM tile policy: no bulk prefetch — only cache tiles the user actually viewed
+            urlPattern: /^https:\/\/tile\.openstreetmap\.org\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'osm-tiles',
+              expiration: { maxEntries: 200, maxAgeSeconds: 7 * 24 * 3600 },
+              cacheableResponse: { statuses: [200] },
+            },
           },
           {
             urlPattern: /^https:\/\/nominatim\.openstreetmap\.org\//,

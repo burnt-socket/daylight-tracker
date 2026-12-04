@@ -42,11 +42,21 @@ describe('reverseGeocode', () => {
     expect((await reverseGeocode(69.05, 20.79)).cityName).toBe('Kilpisjärvi')
   })
 
-  it('returns Unknown city and empty country when address is empty', async () => {
+  it('falls back to municipality', async () => {
+    mockedGet.mockResolvedValue({ data: { address: { municipality: 'Enontekiö' } } })
+    expect((await reverseGeocode(68.4, 23.6)).cityName).toBe('Enontekiö')
+  })
+
+  it('uses a coordinate label and empty country when address is empty', async () => {
     mockedGet.mockResolvedValue({ data: { address: {} } })
-    const result = await reverseGeocode(0, 0)
-    expect(result.cityName).toBe('Unknown')
+    const result = await reverseGeocode(60.5, -20.25)
+    expect(result.cityName).toBe('60.50°N 20.25°W')
     expect(result.country).toBe('')
+  })
+
+  it('handles Nominatim "Unable to geocode" responses without an address', async () => {
+    mockedGet.mockResolvedValue({ data: { error: 'Unable to geocode' } })
+    expect((await reverseGeocode(-45, 150)).cityName).toBe('45.00°S 150.00°E')
   })
 
   it('propagates request errors', async () => {
