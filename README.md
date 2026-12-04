@@ -200,7 +200,7 @@ src/
     DaylightPanel/     # Today's sunrise/sunset card + civil dawn/dusk
     FavoriteToggle/    # Star button: save/unsave the current place
     FavoritesMenu/     # Header popover listing saved places
-    DaylightChart/     # 12-month area chart: twilight bands, compare line, same-daylight hover line, markers, tooltip, legend
+    DaylightChart/     # 12-month area chart: twilight bands, compare line, same-daylight hover line, markers, details readout, legend
     CompareCard/       # Second city: picker (search + favorite chips + map) or today's figures vs main
     MapPicker/         # Map dialog (Leaflet + OSM tiles, lazy-loaded) with lat/lon inputs
     LocationSearch/    # City search with autocomplete
