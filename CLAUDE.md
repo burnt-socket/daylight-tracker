@@ -88,6 +88,22 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 - End date from `polarPeriodEnd()` (local solar calc, scans ≤ 366 days); matches the Open-Meteo
   archive's end dates for Tromsø exactly.
 
+### Sunrise / Sunset Notifications
+- Only while the app is open (tab, background tab or installed PWA window): no push server, and
+  browsers can't schedule notifications for closed pages. The settings hint says so.
+- `src/utils/notify.ts`: `nextSunEvent(now, lat, lon, utcOffset)` from the local solar calc
+  (looks −1…+3 local days; `null` in polar night/day) and `sunNotification` (title/body/tag in the
+  location's clock time). Tag `daylight-<type>-<date>` makes several open tabs show one notification.
+- `useSunNotifications` (App): one `setTimeout` to the next event, capped at 6 h and re-planned on
+  `visibilitychange`; notifications more than 10 min late (sleep) are skipped.
+- `src/utils/browserNotify.ts`: permission helpers; `showNotification` uses the active service
+  worker registration (required on Android Chrome) else `new Notification`. `public/
+  notification-click.js` is pulled into the Workbox SW via `importScripts` → click focuses/opens.
+- Settings checkbox requests permission on tick; denied → stays off with a "Blocked" note;
+  no API (iOS Safari tab) → disabled, "Not supported".
+- Testing tip: Playwright `page.clock.runFor()` drives the timer chain; stub
+  `navigator.serviceWorker` so the async registration lookup doesn't skew fake-clock timestamps.
+
 ### Year at a Glance (stats panel)
 - `src/utils/stats.ts` `yearStats(today, lat)`: upcoming June/December solstice day lengths from
   the local solar calc (offline, no year data needed) → longest/shortest (June wins an equator
@@ -219,16 +235,17 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 
 Planned registry entries (✅ = registered):
 
-| `FeatureKey`    | Label in UI                     | Default |
-|-----------------|---------------------------------|---------|
-| `twilight`      | Twilight bands ✅               | on      |
-| `mirrorHover`   | Same-daylight day on hover ✅   | on      |
-| `seasonMarkers` | Solstice & equinox markers ✅   | on      |
-| `favorites`     | Favorite places ✅              | on      |
-| `compare`       | Compare with another city ✅    | off     |
-| `mapPicker`     | Choose location from map ✅     | on      |
-| `share`         | Share button ✅                 | on      |
-| `stats`         | Year at a glance ✅             | on      |
+| `FeatureKey`    | Label in UI                       | Default |
+|-----------------|-----------------------------------|---------|
+| `twilight`      | Twilight bands ✅                 | on      |
+| `mirrorHover`   | Same-daylight day on hover ✅     | on      |
+| `seasonMarkers` | Solstice & equinox markers ✅     | on      |
+| `favorites`     | Favorite places ✅                | on      |
+| `compare`       | Compare with another city ✅      | off     |
+| `mapPicker`     | Choose location from map ✅       | on      |
+| `share`         | Share button ✅                   | on      |
+| `stats`         | Year at a glance ✅               | on      |
+| `notifications` | Sunrise & sunset notifications ✅ | off     |
 
 - `src/components/SettingsMenu/`: gear button (`aria-expanded`, `aria-controls`) opening a popover
   with a `<fieldset><legend>Features</legend>` of native checkboxes. Esc / outside click closes
@@ -329,7 +346,8 @@ Planned registry entries (✅ = registered):
   overlay) — use `vercel dev`, or mock the route in Playwright checks.
 
 ### Backlog (unplanned)
-- **Notifications**: optional browser notification at sunrise/sunset
+- **Push notifications when the app is closed**: needs Web Push — VAPID keys, a subscription
+  store (no DB today) and a scheduled sender (e.g. Vercel cron). Current alerts only run while open.
 - `solar.ts` could replace both archive requests entirely (fully offline curve) — revisit after Phase 3
 
 ---

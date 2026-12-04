@@ -11,7 +11,18 @@ export const FEATURES = [
   { key: 'share', label: 'Share button', defaultOn: true },
   { key: 'stats', label: 'Year at a glance', defaultOn: true },
   { key: 'seasonMarkers', label: 'Solstice & equinox markers', defaultOn: true },
-] as const satisfies ReadonlyArray<{ key: string; label: string; defaultOn: boolean }>
+  {
+    key: 'notifications',
+    label: 'Sunrise & sunset notifications',
+    defaultOn: false,
+    hint: 'While Daylight is open (a tab or the installed app).',
+  },
+] as const satisfies ReadonlyArray<{
+  key: string
+  label: string
+  defaultOn: boolean
+  hint?: string
+}>
 
 export type FeatureKey = (typeof FEATURES)[number]['key']
 export type FeatureFlags = Record<FeatureKey, boolean>
