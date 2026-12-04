@@ -11,6 +11,7 @@ import { DaylightPanel } from '@/components/DaylightPanel'
 import { DaylightChart } from '@/components/DaylightChart'
 import { LocationSearch } from '@/components/LocationSearch'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { SettingsMenu } from '@/components/SettingsMenu'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 
@@ -34,15 +35,16 @@ export default function App() {
   return (
     <div className={theme === 'dark' ? 'dark' : ''}>
       <div className="min-h-screen bg-amber-50 transition-colors duration-300 dark:bg-slate-950">
-        <header className="mx-auto flex max-w-2xl items-center justify-between px-4 py-5">
+        <header className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-5">
           <div className="flex items-center gap-2.5">
             <AppIcon />
             <h1 className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
               Daylight
             </h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2">
             <LocationSearch onSelect={setLocation} />
+            <SettingsMenu />
             <ThemeToggle />
           </div>
         </header>

@@ -1,0 +1,29 @@
+/**
+ * User-toggleable features. Each roadmap phase appends its entry here; the settings menu
+ * lists exactly these, so a checkbox never appears before its feature exists.
+ */
+export const FEATURES = [
+  { key: 'seasonMarkers', label: 'Solstice & equinox markers', defaultOn: true },
+] as const satisfies ReadonlyArray<{ key: string; label: string; defaultOn: boolean }>
+
+export type FeatureKey = (typeof FEATURES)[number]['key']
+export type FeatureFlags = Record<FeatureKey, boolean>
+
+/** Default on/off state for every known feature. */
+export function defaultFeatureFlags(): FeatureFlags {
+  return Object.fromEntries(FEATURES.map((f) => [f.key, f.defaultOn])) as FeatureFlags
+}
+
+/**
+ * Overlays persisted flags onto the defaults. Unknown keys and non-boolean values are
+ * dropped, so flags added in later versions fall back to their defaults.
+ */
+export function mergeFeatureFlags(stored: unknown): FeatureFlags {
+  const flags = defaultFeatureFlags()
+  if (typeof stored !== 'object' || stored === null) return flags
+  for (const { key } of FEATURES) {
+    const value = (stored as Record<string, unknown>)[key]
+    if (typeof value === 'boolean') flags[key] = value
+  }
+  return flags
+}
