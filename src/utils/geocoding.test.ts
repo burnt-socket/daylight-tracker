@@ -36,7 +36,9 @@ describe('reverseGeocode', () => {
   })
 
   it('falls back to village when city and town are missing', async () => {
-    mockedGet.mockResolvedValue({ data: { address: { village: 'Kilpisjärvi', country: 'Finland' } } })
+    mockedGet.mockResolvedValue({
+      data: { address: { village: 'Kilpisjärvi', country: 'Finland' } },
+    })
     expect((await reverseGeocode(69.05, 20.79)).cityName).toBe('Kilpisjärvi')
   })
 

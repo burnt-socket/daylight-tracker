@@ -31,3 +31,9 @@ export function formatDateTimeUtcEu(iso: string): string {
   const utc = date.toISOString()
   return `${formatDateEu(utc.slice(0, 10))} ${utc.slice(11, 16)}`
 }
+
+/** UTC instant → `HH:mm` wall-clock at a fixed UTC offset (the location's, not the browser's). */
+export function formatClockAtOffset(utc: Date | null, offsetSeconds: number): string {
+  if (!utc || Number.isNaN(utc.getTime())) return '—'
+  return new Date(utc.getTime() + offsetSeconds * 1000).toISOString().slice(11, 16)
+}

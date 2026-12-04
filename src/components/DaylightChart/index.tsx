@@ -9,42 +9,30 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { format, parseISO } from 'date-fns'
-import { minutesToHours, getSolsticesAndEquinoxes, getMonthStartTicks } from '@/utils/daylight'
+import { getSolsticesAndEquinoxes, getMonthStartTicks } from '@/utils/daylight'
+import { buildChartPoints } from '@/utils/chartData'
+import type { ChartPoint } from '@/utils/chartData'
 import { useThemeStore } from '@/store/themeStore'
 import { useFeature } from '@/store/settingsStore'
-import { formatDateEu } from '@/utils/format'
 import type { DaylightDay } from '@/types'
+import { chartTheme, TWILIGHT_BANDS } from './chartTheme'
+import type { ChartTheme } from './chartTheme'
+import { ChartTooltip } from './ChartTooltip'
+import { TwilightLegend } from './TwilightLegend'
 
 interface Props {
   data: DaylightDay[]
+  /** Latitude of the location, needed for the twilight calculation. */
+  lat: number
 }
 
-export function DaylightChart({ data }: Props) {
-  const { theme } = useThemeStore()
-  const isDark = theme === 'dark'
+export function DaylightChart({ data, lat }: Props) {
+  const isDark = useThemeStore((s) => s.theme) === 'dark'
+  const showTwilight = useFeature('twilight')
   const showSeasonMarkers = useFeature('seasonMarkers')
-  const today = format(new Date(), 'yyyy-MM-dd')
-
-  const currentYear = new Date().getFullYear()
-  const visibleEvents =
-    showSeasonMarkers && data.length > 0
-      ? [
-          ...getSolsticesAndEquinoxes(currentYear - 1),
-          ...getSolsticesAndEquinoxes(currentYear),
-          ...getSolsticesAndEquinoxes(currentYear + 1),
-        ].filter((e) => e.date >= data[0]!.date && e.date <= data[data.length - 1]!.date)
-      : []
-
-  const chartData = data.map((d) => ({
-    date: d.date,
-    hours: minutesToHours(d.durationMinutes),
-  }))
+  const theme = chartTheme(isDark)
+  const chartData = buildChartPoints(data, showTwilight ? lat : null)
   const monthTicks = getMonthStartTicks(chartData.map((d) => d.date))
-
-  const axisColor = isDark ? '#475569' : '#9ca3af'
-  const tooltipBg = isDark ? '#1e293b' : '#ffffff'
-  const tooltipBorder = isDark ? '#334155' : '#e5e7eb'
-  const tooltipText = isDark ? '#e2e8f0' : '#374151'
 
   return (
     <section
@@ -58,81 +46,104 @@ export function DaylightChart({ data }: Props) {
         <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
           <defs>
             <linearGradient id="daylightGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#f59e0b" stopOpacity={isDark ? 0.45 : 0.7} />
-              <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+              <stop offset="5%" stopColor={theme.daylight} stopOpacity={theme.daylightOpacity} />
+              <stop offset="95%" stopColor={theme.daylight} stopOpacity={0} />
             </linearGradient>
           </defs>
           <XAxis
             dataKey="date"
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 11, fill: axisColor }}
+            tick={{ fontSize: 11, fill: theme.axis }}
             ticks={monthTicks}
             interval={0}
-            tickFormatter={(value: string) => {
-              try {
-                return format(parseISO(value), 'M')
-              } catch {
-                return ''
-              }
-            }}
+            tickFormatter={(value: string) => format(parseISO(value), 'M')}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
-            tick={{ fontSize: 11, fill: axisColor }}
+            tick={{ fontSize: 11, fill: theme.axis }}
             tickFormatter={(value: number) => `${value}h`}
+            {...(showTwilight
+              ? { domain: [0, 24], ticks: [0, 6, 12, 18, 24], allowDataOverflow: true }
+              : {})}
           />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: tooltipBg,
-              border: `1px solid ${tooltipBorder}`,
-              borderRadius: '8px',
-              color: tooltipText,
-              fontSize: '12px',
-              boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
-            }}
-            itemStyle={{ color: tooltipText }}
-            formatter={(value: number) => [`${value}h`, 'Daylight']}
-            labelFormatter={(label: string) => formatDateEu(label)}
-          />
-          {visibleEvents.map((event) => {
-            const point = chartData.find((d) => d.date === event.date)
-            if (!point) return null
-            const month = parseInt(event.date.split('-')[1]!)
-            const color = event.type === 'solstice' ? '#f97316' : '#10b981'
-            const labelPosition = event.type === 'solstice' && month === 6 ? 'bottom' : 'top'
-            return (
-              <ReferenceDot
-                key={event.date}
-                x={event.date}
-                y={point.hours}
-                r={3}
-                fill={color}
-                stroke={isDark ? '#1e293b' : '#ffffff'}
-                strokeWidth={1.5}
-                label={{ value: event.label, position: labelPosition, fontSize: 8, fill: color }}
-              />
-            )
-          })}
-          <ReferenceLine
-            x={today}
-            stroke="#6366f1"
-            strokeDasharray="4 2"
-            strokeWidth={2}
-            label={{ value: 'Today', position: 'insideTopRight', fontSize: 10, fill: '#6366f1' }}
-          />
+          <Tooltip content={<ChartTooltip theme={theme} />} />
           <Area
             type="monotone"
             dataKey="hours"
-            stroke="#f59e0b"
+            stackId="sky"
+            stroke={theme.daylight}
             fill="url(#daylightGrad)"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: '#f59e0b', strokeWidth: 0 }}
+            activeDot={{ r: 4, fill: theme.daylight, strokeWidth: 0 }}
+            isAnimationActive={false}
+          />
+          {showTwilight && renderTwilightAreas(theme)}
+          {showSeasonMarkers && renderSeasonMarkers(chartData, theme)}
+          <ReferenceLine
+            x={format(new Date(), 'yyyy-MM-dd')}
+            stroke={theme.today}
+            strokeDasharray="4 2"
+            strokeWidth={2}
+            label={{ value: 'Today', position: 'insideTopRight', fontSize: 10, fill: theme.today }}
           />
         </AreaChart>
       </ResponsiveContainer>
+      {showTwilight && <TwilightLegend theme={theme} />}
     </section>
   )
+}
+
+/** Stacked twilight bands. A function, not a component: Recharts only sees direct children. */
+function renderTwilightAreas(theme: ChartTheme) {
+  return TWILIGHT_BANDS.map((band, i) => (
+    <Area
+      key={band.key}
+      type="monotone"
+      dataKey={band.key}
+      name={band.label}
+      stackId="sky"
+      stroke="none"
+      fill={theme.twilight[i]!.color}
+      fillOpacity={theme.twilight[i]!.opacity}
+      activeDot={false}
+      isAnimationActive={false}
+    />
+  ))
+}
+
+/** Solstice/equinox dots that fall within the chart's date range. */
+function renderSeasonMarkers(chartData: ChartPoint[], theme: ChartTheme) {
+  const first = chartData[0]?.date
+  const last = chartData[chartData.length - 1]?.date
+  if (!first || !last) return null
+  const year = new Date().getFullYear()
+  const events = [year - 1, year, year + 1]
+    .flatMap(getSolsticesAndEquinoxes)
+    .filter((e) => e.date >= first && e.date <= last)
+  return events.map((event) => {
+    const point = chartData.find((d) => d.date === event.date)
+    if (!point) return null
+    const color = event.type === 'solstice' ? '#f97316' : '#10b981'
+    const isJuneSolstice = event.type === 'solstice' && event.date.slice(5, 7) === '06'
+    return (
+      <ReferenceDot
+        key={event.date}
+        x={event.date}
+        y={point.hours}
+        r={3}
+        fill={color}
+        stroke={theme.dotStroke}
+        strokeWidth={1.5}
+        label={{
+          value: event.label,
+          position: isJuneSolstice ? 'bottom' : 'top',
+          fontSize: 8,
+          fill: color,
+        }}
+      />
+    )
+  })
 }

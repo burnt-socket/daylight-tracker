@@ -6,6 +6,7 @@ import type { Coordinates, DaylightToday } from '@/types'
 const BASE = 'https://api.open-meteo.com/v1/forecast'
 
 interface ForecastResponse {
+  utc_offset_seconds: number
   daily: {
     time: string[]
     sunrise: string[]
@@ -44,6 +45,7 @@ async function fetchDaylightToday(coords: Coordinates): Promise<DaylightToday> {
     sunset: todaySunset,
     durationMinutes: todayDuration,
     deltaMinutes: todayDuration - yesterdayDuration,
+    utcOffsetSeconds: data.utc_offset_seconds ?? 0,
   }
 }
 

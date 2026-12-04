@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 import { format, parseISO } from 'date-fns'
 import { formatDuration, formatDelta } from '@/utils/daylight'
 import { formatWeekdayDateEu } from '@/utils/format'
+import { useFeature } from '@/store/settingsStore'
 import type { DaylightToday, Location } from '@/types'
+import { TwilightTimes } from './TwilightTimes'
 
 interface Props {
   data: DaylightToday
@@ -10,6 +12,7 @@ interface Props {
 }
 
 export function DaylightPanel({ data, location }: Props) {
+  const showTwilight = useFeature('twilight')
   return (
     <section
       aria-label="Today's daylight information"
@@ -53,6 +56,14 @@ export function DaylightPanel({ data, location }: Props) {
           {formatDelta(data.deltaMinutes)}
         </StatItem>
       </dl>
+      {showTwilight && (
+        <TwilightTimes
+          date={data.date}
+          lat={location.lat}
+          lon={location.lon}
+          utcOffsetSeconds={data.utcOffsetSeconds}
+        />
+      )}
     </section>
   )
 }
@@ -179,11 +190,7 @@ function DeltaArrow({ delta }: { delta: number }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {delta > 0 ? (
-        <polyline points="18 15 12 9 6 15" />
-      ) : (
-        <polyline points="6 9 12 15 18 9" />
-      )}
+      {delta > 0 ? <polyline points="18 15 12 9 6 15" /> : <polyline points="6 9 12 15 18 9" />}
     </svg>
   )
 }

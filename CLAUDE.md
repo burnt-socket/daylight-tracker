@@ -27,6 +27,7 @@ GET https://api.open-meteo.com/v1/forecast
   &past_days=1&forecast_days=1
 ```
 Returns yesterday + today; index 1 is today, index 0 feeds the "vs yesterday" delta.
+Top-level `utc_offset_seconds` (location's offset) is kept as `DaylightToday.utcOffsetSeconds`.
 
 ### Open-Meteo — 12-month chart data (two requests in parallel)
 
@@ -143,7 +144,7 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 |-------|--------------------------|----------------------------------|-----------------------------|
 | 1 ✅  | European date format     | `burntsocket/feat/eu-dates`      | none                        |
 | 2 ✅  | Feature toggles          | `burntsocket/feat/feature-flags` | none                        |
-| 3     | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
+| 3 ✅  | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
 | 4     | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
 | 5     | Favorite places          | `burntsocket/feat/favorites`     | none                        |
 | 6     | Compare with other city  | `burntsocket/feat/compare`       | none                        |
@@ -180,7 +181,7 @@ Planned registry entries (✅ = registered):
 
 | `FeatureKey`    | Label in UI                     | Default |
 |-----------------|---------------------------------|---------|
-| `twilight`      | Twilight bands                  | on      |
+| `twilight`      | Twilight bands ✅               | on      |
 | `mirrorHover`   | Show mirror day on hover        | on      |
 | `seasonMarkers` | Solstice & equinox markers ✅   | on      |
 | `favorites`     | Favorite places                 | on      |
@@ -205,7 +206,10 @@ Planned registry entries (✅ = registered):
   daylight → +civil → +nautical → +astronomical, indigo shades with falling opacity; Y domain
   fixed `[0, 24]` while bands are shown. Band height = `len(alt) − len(next higher alt)` from the
   local calc, so mixing API daylight + calc twilight stays consistent.
-- Tooltip: daylight, plus "with civil twilight Xh Ym" etc.; small legend under the chart.
+- Tooltip (`DaylightChart/ChartTooltip.tsx`): daylight + cumulative "+ civil / + nautical /
+  + astronomical" totals; HTML legend (`TwilightLegend.tsx`); colours in `chartTheme.ts`.
+- Band tops are clamped to `[daylight, 1440]`; Y axis `[0, 24]` with `allowDataOverflow` hides
+  rounding spill. Chart areas have animation off (stacked areas animate out of sync).
 - Panel: civil dawn / civil dusk times (`—` when not occurring). Needs location's UTC offset →
   add `utcOffsetSeconds` (Open-Meteo `utc_offset_seconds`) to `DaylightToday`; format via
   offset like `parseAsUtc`, never the browser timezone.
@@ -266,6 +270,8 @@ Planned registry entries (✅ = registered):
 - **Share button**: `/?lat=60.17&lon=24.93` URL encoding
 - **Notifications**: optional browser notification at sunrise/sunset
 - **Stats panel**: longest/shortest day, days until next solstice
+- **Polar night/day display**: Open-Meteo gives sunrise/sunset `00:00` during polar night
+  (e.g. Tromsø in December) — show "Polar night" / "Midnight sun" instead
 - `solar.ts` could replace both archive requests entirely (fully offline curve) — revisit after Phase 3
 
 ---

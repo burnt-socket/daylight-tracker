@@ -73,8 +73,8 @@ export default function App() {
           <ErrorBoundary>
             {yearLoading ? (
               <Skeleton className="h-72" />
-            ) : yearData ? (
-              <DaylightChart data={yearData} />
+            ) : yearData && coords ? (
+              <DaylightChart data={yearData} lat={coords.lat} />
             ) : null}
           </ErrorBoundary>
         </main>
