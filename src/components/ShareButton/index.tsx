@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { buildShareUrl } from '@/utils/share'
 import { formatDuration } from '@/utils/daylight'
 import { getPolarState, POLAR_LABEL } from '@/utils/polar'
+import { useCompareStore } from '@/store/compareStore'
+import { useFeature } from '@/store/settingsStore'
 import type { Location } from '@/types'
 
 type Status = 'idle' | 'copied' | 'failed'
@@ -12,10 +14,16 @@ interface Props {
   durationMinutes: number
 }
 
-/** Shares a link to this place: native share sheet where available, else copy to clipboard. */
+/**
+ * Shares a link to this place (plus the comparison city while one is shown): native share
+ * sheet where available, else copy to clipboard.
+ */
 export function ShareButton({ location, durationMinutes }: Props) {
   const [status, setStatus] = useState<Status>('idle')
   const [url, setUrl] = useState('')
+  const compareOn = useFeature('compare')
+  const storedCompare = useCompareStore((s) => s.compareLocation)
+  const compare = compareOn ? storedCompare : null
 
   useEffect(() => {
     if (status === 'idle') return
@@ -24,12 +32,13 @@ export function ShareButton({ location, durationMinutes }: Props) {
   }, [status])
 
   async function share() {
-    const link = buildShareUrl(window.location.origin, location)
+    const link = buildShareUrl(window.location.origin, location, compare)
     setUrl(link)
     const polar = getPolarState(durationMinutes)
-    const text = polar
+    const base = polar
       ? `${POLAR_LABEL[polar]} in ${location.cityName} today`
       : `Daylight in ${location.cityName} today: ${formatDuration(durationMinutes)}`
+    const text = compare ? `${base} · compared with ${compare.cityName}` : base
     if (navigator.share) {
       try {
         await navigator.share({ title: `Daylight – ${location.cityName}`, text, url: link })
