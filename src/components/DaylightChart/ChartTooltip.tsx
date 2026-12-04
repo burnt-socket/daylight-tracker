@@ -7,10 +7,12 @@ interface Props {
   active?: boolean
   payload?: Array<{ payload: ChartPoint }>
   theme: ChartTheme
+  /** Row with the same day length on the other side of the solstice. */
+  mirror?: ChartPoint
 }
 
 /** Tooltip showing daylight plus cumulative time with each twilight phase. */
-export function ChartTooltip({ active, payload, theme }: Props) {
+export function ChartTooltip({ active, payload, theme, mirror }: Props) {
   const point = payload?.[0]?.payload
   if (!active || !point) return null
   const rows: Array<[string, number]> = [['Daylight', point.daylightMin]]
@@ -39,6 +41,16 @@ export function ChartTooltip({ active, payload, theme }: Props) {
           </div>
         ))}
       </dl>
+      {mirror && mirror.date !== point.date && (
+        <p className="mt-1.5 border-t pt-1.5" style={{ borderColor: theme.tooltipBorder }}>
+          <span style={{ color: theme.mirror }}>Same daylight </span>
+          <span className="font-semibold">{formatDateEu(mirror.date)}</span>
+          <span className="tabular-nums" style={{ color: theme.tooltipMuted }}>
+            {' '}
+            ({formatDuration(mirror.daylightMin)})
+          </span>
+        </p>
+      )}
     </div>
   )
 }

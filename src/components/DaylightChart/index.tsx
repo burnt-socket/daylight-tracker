@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import {
   AreaChart,
   Area,
@@ -11,6 +12,8 @@ import {
 import { format, parseISO } from 'date-fns'
 import { getSolsticesAndEquinoxes, getMonthStartTicks } from '@/utils/daylight'
 import { buildChartPoints } from '@/utils/chartData'
+import { getMirrorDate } from '@/utils/mirror'
+import { formatDayMonthEu } from '@/utils/format'
 import type { ChartPoint } from '@/utils/chartData'
 import { useThemeStore } from '@/store/themeStore'
 import { useFeature } from '@/store/settingsStore'
@@ -30,9 +33,15 @@ export function DaylightChart({ data, lat }: Props) {
   const isDark = useThemeStore((s) => s.theme) === 'dark'
   const showTwilight = useFeature('twilight')
   const showSeasonMarkers = useFeature('seasonMarkers')
+  const showMirror = useFeature('mirrorHover')
   const theme = chartTheme(isDark)
-  const chartData = buildChartPoints(data, showTwilight ? lat : null)
-  const monthTicks = getMonthStartTicks(chartData.map((d) => d.date))
+  const chartData = useMemo(
+    () => buildChartPoints(data, showTwilight ? lat : null),
+    [data, lat, showTwilight]
+  )
+  const monthTicks = useMemo(() => getMonthStartTicks(chartData.map((d) => d.date)), [chartData])
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null)
+  const mirror = showMirror ? findMirrorPoint(chartData, hoveredDate) : undefined
 
   return (
     <section
@@ -43,7 +52,13 @@ export function DaylightChart({ data, lat }: Props) {
         Daylight This Year
       </h2>
       <ResponsiveContainer width="100%" height={240}>
-        <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+        <AreaChart
+          data={chartData}
+          margin={{ top: 4, right: 4, left: -16, bottom: 0 }}
+          accessibilityLayer
+          onMouseMove={(state) => setHoveredDate(state.activeLabel ?? null)}
+          onMouseLeave={() => setHoveredDate(null)}
+        >
           <defs>
             <linearGradient id="daylightGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor={theme.daylight} stopOpacity={theme.daylightOpacity} />
@@ -68,7 +83,7 @@ export function DaylightChart({ data, lat }: Props) {
               ? { domain: [0, 24], ticks: [0, 6, 12, 18, 24], allowDataOverflow: true }
               : {})}
           />
-          <Tooltip content={<ChartTooltip theme={theme} />} />
+          <Tooltip content={<ChartTooltip theme={theme} mirror={mirror} />} />
           <Area
             type="monotone"
             dataKey="hours"
@@ -82,6 +97,24 @@ export function DaylightChart({ data, lat }: Props) {
           />
           {showTwilight && renderTwilightAreas(theme)}
           {showSeasonMarkers && renderSeasonMarkers(chartData, theme)}
+          {mirror && (
+            <ReferenceLine
+              x={mirror.date}
+              stroke={theme.mirror}
+              strokeDasharray="3 3"
+              strokeWidth={1.5}
+              label={{
+                value: formatDayMonthEu(mirror.date),
+                // Keep the label inside the plot near the right edge
+                position:
+                  mirror.date > chartData[Math.floor(chartData.length * 0.85)]!.date
+                    ? 'insideTopRight'
+                    : 'insideTopLeft',
+                fontSize: 10,
+                fill: theme.mirror,
+              }}
+            />
+          )}
           <ReferenceLine
             x={format(new Date(), 'yyyy-MM-dd')}
             stroke={theme.today}
@@ -94,6 +127,15 @@ export function DaylightChart({ data, lat }: Props) {
       {showTwilight && <TwilightLegend theme={theme} />}
     </section>
   )
+}
+
+/** Chart row with the same day length as the hovered date, if it's on the chart. */
+function findMirrorPoint(chartData: ChartPoint[], hoveredDate: string | null) {
+  const first = chartData[0]?.date
+  const last = chartData[chartData.length - 1]?.date
+  if (!hoveredDate || !first || !last) return undefined
+  const mirrorDate = getMirrorDate(hoveredDate, first, last)
+  return chartData.find((d) => d.date === mirrorDate)
 }
 
 /** Stacked twilight bands. A function, not a component: Recharts only sees direct children. */

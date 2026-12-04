@@ -145,7 +145,7 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 | 1 ✅  | European date format     | `burntsocket/feat/eu-dates`      | none                        |
 | 2 ✅  | Feature toggles          | `burntsocket/feat/feature-flags` | none                        |
 | 3 ✅  | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
-| 4     | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
+| 4 ✅  | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
 | 5     | Favorite places          | `burntsocket/feat/favorites`     | none                        |
 | 6     | Compare with other city  | `burntsocket/feat/compare`       | none                        |
 | 7     | Pick location from map   | `burntsocket/feat/map-picker`    | leaflet, react-leaflet      |
@@ -182,7 +182,7 @@ Planned registry entries (✅ = registered):
 | `FeatureKey`    | Label in UI                     | Default |
 |-----------------|---------------------------------|---------|
 | `twilight`      | Twilight bands ✅               | on      |
-| `mirrorHover`   | Show mirror day on hover        | on      |
+| `mirrorHover`   | Same-daylight day on hover ✅   | on      |
 | `seasonMarkers` | Solstice & equinox markers ✅   | on      |
 | `favorites`     | Favorite places                 | on      |
 | `compare`       | Compare with another city       | off     |
@@ -227,6 +227,9 @@ Planned registry entries (✅ = registered):
 - Chart keeps `hoveredDate` in local state via `onMouseMove` (`activeLabel`) / `onMouseLeave`;
   renders a dashed violet `ReferenceLine` at `M` with label `d.M. · 13.2h`. Tooltip adds the
   mirror date + hours. Enable Recharts `accessibilityLayer` so arrow keys drive the same state.
+- Implemented: `nearestSolstice` + `getMirrorDate` reuse `getSolsticesAndEquinoxes` dates; line label
+  flips to the left side in the last 15 % of the range; chart rows are `useMemo`'d since hover
+  re-renders the chart.
 - Tests: solstice itself (mirror = self), equinox ↔ other equinox, Dec 31, leap year,
   out-of-range wrap; mirrored day length within a few minutes of the hovered one.
 
