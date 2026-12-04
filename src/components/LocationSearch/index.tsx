@@ -4,9 +4,18 @@ import type { GeocodingResult, Location } from '@/types'
 
 interface Props {
   onSelect: (location: Location) => void
+  placeholder?: string
+  ariaLabel?: string
+  /** Width utility for the input, e.g. `w-full`. */
+  widthClass?: string
 }
 
-export function LocationSearch({ onSelect }: Props) {
+export function LocationSearch({
+  onSelect,
+  placeholder = 'Search city...',
+  ariaLabel = 'Search for a city',
+  widthClass = 'w-44',
+}: Props) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<GeocodingResult[]>([])
   const [activeIndex, setActiveIndex] = useState(-1)
@@ -86,8 +95,8 @@ export function LocationSearch({ onSelect }: Props) {
             setResults([])
             setActiveIndex(-1)
           }}
-          placeholder="Search city..."
-          aria-label="Search for a city"
+          placeholder={placeholder}
+          aria-label={ariaLabel}
           aria-haspopup="listbox"
           aria-expanded={results.length > 0}
           aria-controls={results.length > 0 ? listboxId : undefined}
@@ -95,7 +104,7 @@ export function LocationSearch({ onSelect }: Props) {
           aria-autocomplete="list"
           aria-busy={isLoading}
           autoComplete="off"
-          className="w-44 rounded-lg border border-gray-200 bg-white px-3 py-1.5 pr-7 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-amber-500 dark:focus:ring-amber-500/20"
+          className={`${widthClass} rounded-lg border border-gray-200 bg-white px-3 py-1.5 pr-7 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-amber-500 dark:focus:ring-amber-500/20`}
         />
         {isLoading ? (
           <span

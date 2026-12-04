@@ -44,6 +44,14 @@ export function formatDuration(minutes: number): string {
   return `${h}h ${m}m`
 }
 
+/** Signed difference between two durations: `+2h 13m`, `−25m`, `±0m`. */
+export function formatDurationDiff(minutes: number): string {
+  if (minutes === 0) return '±0m'
+  const abs = Math.abs(minutes)
+  const sign = minutes > 0 ? '+' : '−'
+  return `${sign}${abs < 60 ? `${abs}m` : formatDuration(abs)}`
+}
+
 export function formatDelta(deltaMinutes: number): string {
   if (deltaMinutes === 0) return 'Same as yesterday'
   const sign = deltaMinutes > 0 ? '+' : ''

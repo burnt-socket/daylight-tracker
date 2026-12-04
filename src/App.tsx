@@ -13,6 +13,8 @@ import { LocationSearch } from '@/components/LocationSearch'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { SettingsMenu } from '@/components/SettingsMenu'
 import { FavoritesMenu } from '@/components/FavoritesMenu'
+import { CompareCard } from '@/components/CompareCard'
+import { useCompare } from '@/hooks/useCompare'
 import { useFeature } from '@/store/settingsStore'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
@@ -26,6 +28,7 @@ export default function App() {
   const coords = location ?? (geo.status === 'success' ? geo.coords : null)
   const { data: today, isLoading: todayLoading } = useDaylightToday(coords)
   const { data: yearData, isLoading: yearLoading } = useDaylightYear(coords)
+  const compare = useCompare()
 
   useEffect(() => {
     if (geo.status === 'success' && !location) {
@@ -74,11 +77,38 @@ export default function App() {
             ) : null}
           </ErrorBoundary>
 
+          {compare.enabled && today && location && (
+            <ErrorBoundary>
+              <CompareCard
+                main={location}
+                mainToday={today}
+                compare={compare.location}
+                compareToday={compare.today}
+                onPick={compare.setLocation}
+                onClear={() => compare.setLocation(null)}
+                onSwap={() => {
+                  if (!compare.location) return
+                  setLocation(compare.location)
+                  compare.setLocation(location)
+                }}
+              />
+            </ErrorBoundary>
+          )}
+
           <ErrorBoundary>
             {yearLoading ? (
               <Skeleton className="h-72" />
             ) : yearData && coords ? (
-              <DaylightChart data={yearData} lat={coords.lat} />
+              <DaylightChart
+                data={yearData}
+                lat={coords.lat}
+                mainName={location?.cityName ?? 'Here'}
+                compare={
+                  compare.location && compare.year
+                    ? { name: compare.location.cityName, data: compare.year }
+                    : undefined
+                }
+              />
             ) : null}
           </ErrorBoundary>
         </main>

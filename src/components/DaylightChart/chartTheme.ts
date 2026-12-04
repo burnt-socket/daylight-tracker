@@ -11,6 +11,7 @@ export function chartTheme(isDark: boolean) {
     daylightOpacity: isDark ? 0.45 : 0.7,
     today: '#6366f1',
     mirror: isDark ? '#c084fc' : '#9333ea',
+    compare: isDark ? '#2dd4bf' : '#0f766e',
     /** Civil → nautical → astronomical: same hue, fading out towards full night. */
     twilight: isDark
       ? [

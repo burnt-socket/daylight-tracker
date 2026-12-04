@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildChartPoints, twilightTotals } from './chartData'
+import { addCompareSeries, buildChartPoints, twilightTotals } from './chartData'
 import type { DaylightDay } from '@/types'
 
 const day = (date: string, durationMinutes: number): DaylightDay => ({
@@ -59,5 +59,35 @@ describe('buildChartPoints', () => {
 
   it('returns an empty array for empty input', () => {
     expect(buildChartPoints([], 60)).toEqual([])
+  })
+})
+
+describe('addCompareSeries', () => {
+  const main = buildChartPoints([day('2026-12-03', 380), day('2026-12-04', 376)], null)
+
+  it('joins compare minutes by date', () => {
+    const merged = addCompareSeries(main, [day('2026-12-03', 351), day('2026-12-04', 349)])
+    expect(merged.map((p) => p.compareMin)).toEqual([351, 349])
+    expect(merged[1]!.compareHours).toBe(5.82)
+  })
+
+  it('leaves gaps (undefined, not 0) for dates the compare series lacks', () => {
+    const merged = addCompareSeries(main, [day('2026-12-04', 349)])
+    expect(merged[0]!.compareHours).toBeUndefined()
+    expect(merged[1]!.compareMin).toBe(349)
+  })
+
+  it('ignores compare dates outside the main range', () => {
+    const merged = addCompareSeries(main, [day('2027-12-04', 100)])
+    expect(merged).toEqual(main)
+  })
+
+  it('keeps a real zero (polar night) as zero', () => {
+    const merged = addCompareSeries(main, [day('2026-12-04', 0)])
+    expect(merged[1]!.compareHours).toBe(0)
+  })
+
+  it('returns rows unchanged for an empty compare series', () => {
+    expect(addCompareSeries(main, [])).toEqual(main)
   })
 })
