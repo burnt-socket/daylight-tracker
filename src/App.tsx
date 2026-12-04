@@ -6,6 +6,7 @@ import { useGeolocation } from '@/hooks/useGeolocation'
 import { useDaylightToday } from '@/hooks/useDaylightToday'
 import { useDaylightYear } from '@/hooks/useDaylightYear'
 import { reverseGeocode } from '@/utils/geocoding'
+import { formatDateTimeUtcEu } from '@/utils/format'
 import { DaylightPanel } from '@/components/DaylightPanel'
 import { DaylightChart } from '@/components/DaylightChart'
 import { LocationSearch } from '@/components/LocationSearch'
@@ -77,7 +78,7 @@ export default function App() {
         </main>
 
         <footer className="mx-auto max-w-2xl px-4 pb-6 text-center text-xs text-gray-400 dark:text-slate-600">
-          Built {new Date(__BUILD_DATE__).toISOString().slice(0, 16).replace('T', ' ')} UTC
+          Built {formatDateTimeUtcEu(__BUILD_DATE__)} UTC
         </footer>
       </div>
       <SpeedInsights />

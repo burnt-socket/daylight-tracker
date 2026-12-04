@@ -110,9 +110,11 @@ npm run test:coverage  # generates coverage/index.html
 
 ### What is tested
 
-| File | Tests | What they cover |
-|------|-------|-----------------|
-| `src/utils/daylight.test.ts` | 25 | `calcDurationMinutes`, `formatDuration`, `formatDelta`, `minutesToHours`, `getSolsticesAndEquinoxes` |
+| File                          | Tests | What they cover                                                                                                            |
+|-------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------|
+| `src/utils/daylight.test.ts`  | 36    | `calcDurationMinutes`, `formatDuration`, `formatDelta`, `minutesToHours`, `getSolsticesAndEquinoxes`, `getMonthStartTicks` |
+| `src/utils/format.test.ts`    | 12    | European dates (`d.M.yyyy`): `formatDateEu`, `formatDayMonthEu`, `formatWeekdayDateEu`, `formatDateTimeUtcEu`              |
+| `src/utils/geocoding.test.ts` | 10    | `searchCities`, `reverseGeocode` (mocked axios)                                                                            |
 
 Tests use [Vitest](https://vitest.dev). No real API calls are made — the utility layer is pure functions with no network dependency.
 
@@ -202,7 +204,8 @@ src/
     themeStore.ts      # Zustand: dark/light preference (persisted)
   utils/
     daylight.ts        # Pure functions: duration, delta, formatting, astronomical events
-    daylight.test.ts   # 25 unit tests
+    daylight.test.ts   # unit tests
+    format.ts          # European date formatting (d.M.yyyy)
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx
