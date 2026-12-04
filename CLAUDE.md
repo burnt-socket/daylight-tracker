@@ -79,6 +79,15 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 - `getSolsticesAndEquinoxes(year)` in `src/utils/daylight.ts` returns fixed approximate
   dates; the chart queries currentYear-1/currentYear/currentYear+1 and filters to range
 
+### Polar Night / Midnight Sun
+- Open-Meteo has no flag: polar night = sunrise and sunset both `T00:00` on the same day (0 s),
+  midnight sun = `T00:00` → next day `T00:00` (86400 s). Detect via duration:
+  `getPolarState(durationMinutes)` in `src/utils/polar.ts`.
+- Cards show `—` (screen readers: "none") for sunrise/sunset via `ui/SunTime.tsx`, plus a
+  `ui/PolarNotice.tsx` pill: "Polar night · sun returns 15.1.2027" / "Midnight sun · first sunset …".
+- End date from `polarPeriodEnd()` (local solar calc, scans ≤ 366 days); matches the Open-Meteo
+  archive's end dates for Tromsø exactly.
+
 ### Build Date Footer
 - `vite.config.ts` injects `__BUILD_DATE__` via Vite's `define`; declared in `vite-env.d.ts`
 - Footer shows the build timestamp (`Built YYYY-MM-DD HH:MM UTC`), not the runtime clock
@@ -289,8 +298,6 @@ Planned registry entries (✅ = registered):
 - **Share button**: `/?lat=60.17&lon=24.93` URL encoding
 - **Notifications**: optional browser notification at sunrise/sunset
 - **Stats panel**: longest/shortest day, days until next solstice
-- **Polar night/day display**: Open-Meteo gives sunrise/sunset `00:00` during polar night
-  (e.g. Tromsø in December) — show "Polar night" / "Midnight sun" instead
 - `solar.ts` could replace both archive requests entirely (fully offline curve) — revisit after Phase 3
 
 ---

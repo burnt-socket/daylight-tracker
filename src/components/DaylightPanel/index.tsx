@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
-import { format, parseISO } from 'date-fns'
 import { formatDuration, formatDelta } from '@/utils/daylight'
 import { formatWeekdayDateEu } from '@/utils/format'
 import { useFeature } from '@/store/settingsStore'
 import type { DaylightToday, Location } from '@/types'
 import { TwilightTimes } from './TwilightTimes'
 import { FavoriteToggle } from '@/components/FavoriteToggle'
+import { PolarNotice } from '@/components/ui/PolarNotice'
+import { SunTime } from '@/components/ui/SunTime'
+import { getPolarState } from '@/utils/polar'
 
 interface Props {
   data: DaylightToday
@@ -15,6 +17,7 @@ interface Props {
 export function DaylightPanel({ data, location }: Props) {
   const showTwilight = useFeature('twilight')
   const showFavorites = useFeature('favorites')
+  const polar = getPolarState(data.durationMinutes)
   return (
     <section
       aria-label="Today's daylight information"
@@ -35,14 +38,15 @@ export function DaylightPanel({ data, location }: Props) {
         <p className="mt-0.5 text-sm text-gray-400 dark:text-slate-500">
           {formatWeekdayDateEu(data.date)}
         </p>
+        {polar && <PolarNotice state={polar} date={data.date} lat={location.lat} />}
       </header>
 
       <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
         <StatItem label="Sunrise" icon={<SunriseIcon />}>
-          {format(parseISO(data.sunrise), 'HH:mm')}
+          <SunTime iso={data.sunrise} polar={polar !== null} />
         </StatItem>
         <StatItem label="Sunset" icon={<SunsetIcon />}>
-          {format(parseISO(data.sunset), 'HH:mm')}
+          <SunTime iso={data.sunset} polar={polar !== null} />
         </StatItem>
         <StatItem label="Duration" icon={<ClockIcon />} large>
           {formatDuration(data.durationMinutes)}

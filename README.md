@@ -119,6 +119,7 @@ npm run test:coverage  # generates coverage/index.html
 | `src/utils/chartData.test.ts` | 13    | Chart rows: API daylight + stacked twilight bands, 24 h cap, compare-city join by date                                    |
 | `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                         |
 | `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                     |
+| `src/utils/polar.test.ts`     | 10    | Polar night / midnight sun detection and end date (Tromsø, Antarctica, North Pole)                                        |
 | `src/utils/location.test.ts`  | 13    | `locationKey` (rounding, sign, −0), favorites list add/dedupe/limit/remove, `formatCoords`                                |
 | `src/utils/geocoding.test.ts` | 12    | `searchCities`, `reverseGeocode` (mocked axios; town/village/municipality fallbacks, address-less sea response)           |
 
@@ -205,7 +206,7 @@ src/
     LocationSearch/    # City search with autocomplete
     SettingsMenu/      # Gear popover with feature on/off checkboxes
     ThemeToggle/       # Dark/light mode button
-    ui/                # Skeleton, ErrorBoundary, StarIcon, shared icon-button class
+    ui/                # Skeleton, ErrorBoundary, StarIcon, SunTime, PolarNotice, shared icon-button class
   hooks/
     useGeolocation.ts      # Browser geolocation
     useDaylightToday.ts    # Today's data via React Query
@@ -228,6 +229,7 @@ src/
     chartData.ts       # Chart rows (daylight + stacked twilight bands)
     mirror.ts          # Same-daylight date: reflection across the nearest solstice
     location.ts        # Location identity key, favorites list operations, coordinate labels
+    polar.ts           # Polar night / midnight sun detection and end date
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx
