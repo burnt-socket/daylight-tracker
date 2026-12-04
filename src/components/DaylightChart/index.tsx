@@ -11,6 +11,7 @@ import {
 import { format, parseISO } from 'date-fns'
 import { minutesToHours, getSolsticesAndEquinoxes, getMonthStartTicks } from '@/utils/daylight'
 import { useThemeStore } from '@/store/themeStore'
+import { formatDateEu } from '@/utils/format'
 import type { DaylightDay } from '@/types'
 
 interface Props {
@@ -91,13 +92,7 @@ export function DaylightChart({ data }: Props) {
             }}
             itemStyle={{ color: tooltipText }}
             formatter={(value: number) => [`${value}h`, 'Daylight']}
-            labelFormatter={(label: string) => {
-              try {
-                return format(parseISO(label), 'MMM d')
-              } catch {
-                return label
-              }
-            }}
+            labelFormatter={(label: string) => formatDateEu(label)}
           />
           {visibleEvents.map((event) => {
             const point = chartData.find((d) => d.date === event.date)

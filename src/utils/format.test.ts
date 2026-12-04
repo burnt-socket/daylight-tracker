@@ -1,0 +1,74 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import {
+  formatDateEu,
+  formatDayMonthEu,
+  formatWeekdayDateEu,
+  formatDateTimeUtcEu,
+} from './format'
+
+describe('formatDateEu', () => {
+  it('formats a two-digit day and month', () => {
+    expect(formatDateEu('2026-12-20')).toBe('20.12.2026')
+  })
+
+  it('drops leading zeros from single-digit day and month', () => {
+    expect(formatDateEu('2026-03-04')).toBe('4.3.2026')
+  })
+
+  it('handles Dec 31', () => {
+    expect(formatDateEu('2026-12-31')).toBe('31.12.2026')
+  })
+
+  it('handles leap day Feb 29', () => {
+    expect(formatDateEu('2028-02-29')).toBe('29.2.2028')
+  })
+
+  it('returns invalid input unchanged', () => {
+    expect(formatDateEu('not-a-date')).toBe('not-a-date')
+    expect(formatDateEu('')).toBe('')
+  })
+})
+
+describe('formatDayMonthEu', () => {
+  it('formats day and month with trailing dot', () => {
+    expect(formatDayMonthEu('2026-06-21')).toBe('21.6.')
+    expect(formatDayMonthEu('2026-12-01')).toBe('1.12.')
+  })
+
+  it('returns invalid input unchanged', () => {
+    expect(formatDayMonthEu('2026-13-45')).toBe('2026-13-45')
+  })
+})
+
+describe('formatWeekdayDateEu', () => {
+  it('prefixes the weekday name', () => {
+    expect(formatWeekdayDateEu('2026-12-04')).toBe('Friday 4.12.2026')
+  })
+
+  it('handles leap day', () => {
+    expect(formatWeekdayDateEu('2028-02-29')).toBe('Tuesday 29.2.2028')
+  })
+})
+
+describe('formatDateTimeUtcEu', () => {
+  const originalTz = process.env.TZ
+  beforeAll(() => {
+    // Browser ahead of UTC must not shift the date or hour
+    process.env.TZ = 'Pacific/Auckland'
+  })
+  afterAll(() => {
+    process.env.TZ = originalTz
+  })
+
+  it('formats in UTC regardless of browser timezone', () => {
+    expect(formatDateTimeUtcEu('2026-12-04T10:05:00.000Z')).toBe('4.12.2026 10:05')
+  })
+
+  it('keeps Dec 31 late evening on Dec 31', () => {
+    expect(formatDateTimeUtcEu('2026-12-31T23:59:00.000Z')).toBe('31.12.2026 23:59')
+  })
+
+  it('returns invalid input unchanged', () => {
+    expect(formatDateTimeUtcEu('garbage')).toBe('garbage')
+  })
+})

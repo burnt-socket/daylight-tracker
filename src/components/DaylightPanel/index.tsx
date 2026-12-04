@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { format, parseISO } from 'date-fns'
 import { formatDuration, formatDelta } from '@/utils/daylight'
+import { formatWeekdayDateEu } from '@/utils/format'
 import type { DaylightToday, Location } from '@/types'
 
 interface Props {
@@ -24,7 +25,7 @@ export function DaylightPanel({ data, location }: Props) {
           ) : null}
         </h2>
         <p className="mt-0.5 text-sm text-gray-400 dark:text-slate-500">
-          {format(parseISO(data.date), 'EEEE, MMMM d, yyyy')}
+          {formatWeekdayDateEu(data.date)}
         </p>
       </header>
 

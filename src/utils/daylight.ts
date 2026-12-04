@@ -1,4 +1,5 @@
 import { differenceInMinutes, parseISO } from 'date-fns'
+import { formatDayMonthEu } from './format'
 
 export interface AstronomicalEvent {
   date: string
@@ -7,12 +8,16 @@ export interface AstronomicalEvent {
 }
 
 export function getSolsticesAndEquinoxes(year: number): AstronomicalEvent[] {
-  return [
-    { date: `${year}-03-20`, label: 'Mar Eq', type: 'equinox' },
-    { date: `${year}-06-21`, label: 'Jun Sol', type: 'solstice' },
-    { date: `${year}-09-22`, label: 'Sep Eq', type: 'equinox' },
-    { date: `${year}-12-21`, label: 'Dec Sol', type: 'solstice' },
+  const events: Array<Omit<AstronomicalEvent, 'label'>> = [
+    { date: `${year}-03-20`, type: 'equinox' },
+    { date: `${year}-06-21`, type: 'solstice' },
+    { date: `${year}-09-22`, type: 'equinox' },
+    { date: `${year}-12-21`, type: 'solstice' },
   ]
+  return events.map((e) => ({
+    ...e,
+    label: `${e.type === 'equinox' ? 'Eq' : 'Sol'} ${formatDayMonthEu(e.date)}`,
+  }))
 }
 
 /** Returns the first-of-month dates (`yyyy-MM-01`) from a list of ISO dates, for chart ticks. */

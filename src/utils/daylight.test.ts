@@ -185,6 +185,15 @@ describe('getSolsticesAndEquinoxes', () => {
     expect(decSol).toBeDefined()
   })
 
+  it('labels events with type and European day.month', () => {
+    expect(getSolsticesAndEquinoxes(2026).map((e) => e.label)).toEqual([
+      'Eq 20.3.',
+      'Sol 21.6.',
+      'Eq 22.9.',
+      'Sol 21.12.',
+    ])
+  })
+
   it('each event has a non-empty label', () => {
     const events = getSolsticesAndEquinoxes(2024)
     events.forEach((e) => expect(e.label.length).toBeGreaterThan(0))

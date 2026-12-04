@@ -141,7 +141,7 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 
 | Phase | Feature                  | Branch                           | New deps                    |
 |-------|--------------------------|----------------------------------|-----------------------------|
-| 1     | European date format     | `burntsocket/feat/eu-dates`      | none                        |
+| 1 ✅  | European date format     | `burntsocket/feat/eu-dates`      | none                        |
 | 2     | Feature toggles          | `burntsocket/feat/feature-flags` | none                        |
 | 3     | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
 | 4     | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
