@@ -16,6 +16,7 @@ import { FavoritesMenu } from '@/components/FavoritesMenu'
 import { CompareCard } from '@/components/CompareCard'
 import { MapPicker } from '@/components/MapPicker'
 import { useCompare } from '@/hooks/useCompare'
+import { useSharedLocation } from '@/hooks/useSharedLocation'
 import { useFeature } from '@/store/settingsStore'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
@@ -31,6 +32,7 @@ export default function App() {
   const { data: today, isLoading: todayLoading } = useDaylightToday(coords)
   const { data: yearData, isLoading: yearLoading } = useDaylightYear(coords)
   const compare = useCompare()
+  useSharedLocation(setLocation)
 
   useEffect(() => {
     if (geo.status === 'success' && !location) {

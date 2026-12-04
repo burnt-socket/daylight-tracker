@@ -8,6 +8,7 @@ export const FEATURES = [
   { key: 'favorites', label: 'Favorite places', defaultOn: true },
   { key: 'compare', label: 'Compare with another city', defaultOn: false },
   { key: 'mapPicker', label: 'Choose location from map', defaultOn: true },
+  { key: 'share', label: 'Share button', defaultOn: true },
   { key: 'seasonMarkers', label: 'Solstice & equinox markers', defaultOn: true },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; defaultOn: boolean }>
 

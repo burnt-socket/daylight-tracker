@@ -120,6 +120,7 @@ npm run test:coverage  # generates coverage/index.html
 | `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                         |
 | `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                     |
 | `src/utils/polar.test.ts`     | 10    | Polar night / midnight sun detection and end date (Tromsø, Antarctica, North Pole)                                        |
+| `src/utils/share.test.ts`     | 11    | Share link build/parse round-trip, rounding, escaping, range checks, param stripping                                      |
 | `src/utils/location.test.ts`  | 13    | `locationKey` (rounding, sign, −0), favorites list add/dedupe/limit/remove, `formatCoords`                                |
 | `src/utils/geocoding.test.ts` | 12    | `searchCities`, `reverseGeocode` (mocked axios; town/village/municipality fallbacks, address-less sea response)           |
 
@@ -200,6 +201,7 @@ src/
     DaylightPanel/     # Today's sunrise/sunset card + civil dawn/dusk
     FavoriteToggle/    # Star button: save/unsave the current place
     FavoritesMenu/     # Header popover listing saved places
+    ShareButton/       # Share link: native share sheet or copy to clipboard
     DaylightChart/     # 12-month area chart: twilight bands, compare line, same-daylight hover line, markers, details readout, legend
     CompareCard/       # Second city: picker (search + favorite chips + map) or today's figures vs main
     MapPicker/         # Map dialog (Leaflet + OSM tiles, lazy-loaded) with lat/lon inputs
@@ -214,6 +216,7 @@ src/
     useDismiss.ts          # Esc / outside-click close for popovers
     useCompare.ts          # Compare city store + its today/year queries (off when flag off)
     useOnline.ts           # Live navigator.onLine
+    useSharedLocation.ts   # Applies ?lat=&lon=&name= share links on load
   store/
     locationStore.ts   # Zustand: coordinates + city name (persisted)
     themeStore.ts      # Zustand: dark/light preference (persisted)
@@ -230,6 +233,7 @@ src/
     mirror.ts          # Same-daylight date: reflection across the nearest solstice
     location.ts        # Location identity key, favorites list operations, coordinate labels
     polar.ts           # Polar night / midnight sun detection and end date
+    share.ts           # Share link build / parse / strip
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx
