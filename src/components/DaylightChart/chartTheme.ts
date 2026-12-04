@@ -2,10 +2,6 @@
 export function chartTheme(isDark: boolean) {
   return {
     axis: isDark ? '#475569' : '#9ca3af',
-    tooltipBg: isDark ? '#1e293b' : '#ffffff',
-    tooltipBorder: isDark ? '#334155' : '#e5e7eb',
-    tooltipText: isDark ? '#e2e8f0' : '#374151',
-    tooltipMuted: isDark ? '#94a3b8' : '#6b7280',
     dotStroke: isDark ? '#1e293b' : '#ffffff',
     daylight: '#f59e0b',
     daylightOpacity: isDark ? 0.45 : 0.7,

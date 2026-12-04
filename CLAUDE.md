@@ -88,6 +88,16 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 - End date from `polarPeriodEnd()` (local solar calc, scans ≤ 366 days); matches the Open-Meteo
   archive's end dates for Tromsø exactly.
 
+### Chart Details Readout
+- No floating tooltip — it covered the curve once twilight/compare/mirror rows were added.
+  `ChartReadout` sits under the plot in fixed lines (date + daylight / twilight / compare +
+  same-daylight), showing the hovered day or **today** when idle, so its height doesn't jump.
+- Recharts `<Tooltip content={() => null}>` stays only for the cursor line and active dots.
+- Selection: `onMouseMove` (mouse, touch drag, keyboard via `accessibilityLayer`), `onClick`
+  (tap). Chromium fires `mouseleave` right after a tap, so `onMouseLeave` is ignored when the
+  last pointer was touch (tracked via `onPointerDown/Move` on a wrapper div).
+- Readout is `aria-live="polite"` so keyboard/screen-reader users hear the selected day.
+
 ### Build Date Footer
 - `vite.config.ts` injects `__BUILD_DATE__` via Vite's `define`; declared in `vite-env.d.ts`
 - Footer shows the build timestamp (`Built YYYY-MM-DD HH:MM UTC`), not the runtime clock
@@ -215,8 +225,9 @@ Planned registry entries (✅ = registered):
   daylight → +civil → +nautical → +astronomical, indigo shades with falling opacity; Y domain
   fixed `[0, 24]` while bands are shown. Band height = `len(alt) − len(next higher alt)` from the
   local calc, so mixing API daylight + calc twilight stays consistent.
-- Tooltip (`DaylightChart/ChartTooltip.tsx`): daylight + cumulative "+ civil / + nautical /
-  + astronomical" totals; HTML legend (`TwilightLegend.tsx`); colours in `chartTheme.ts`.
+- Details readout (`DaylightChart/ChartReadout.tsx`, replaced the floating tooltip): daylight +
+  cumulative "with twilight: civil / nautical / astronomical" totals; HTML legend
+  (`ChartLegend.tsx`); colours in `chartTheme.ts`.
 - Band tops are clamped to `[daylight, 1440]`; Y axis `[0, 24]` with `allowDataOverflow` hides
   rounding spill. Chart areas have animation off (stacked areas animate out of sync).
 - Panel: civil dawn / civil dusk times (`—` when not occurring). Needs location's UTC offset →
@@ -234,7 +245,7 @@ Planned registry entries (✅ = registered):
 - If `M` falls outside the chart range, shift ±1 year (day length repeats yearly).
 - `src/utils/mirror.ts`: `getMirrorDate(date, rangeStart, rangeEnd): string | null`.
 - Chart keeps `hoveredDate` in local state via `onMouseMove` (`activeLabel`) / `onMouseLeave`;
-  renders a dashed violet `ReferenceLine` at `M` with label `d.M. · 13.2h`. Tooltip adds the
+  renders a dashed violet `ReferenceLine` at `M` with label `d.M.`. The readout adds the
   mirror date + hours. Enable Recharts `accessibilityLayer` so arrow keys drive the same state.
 - Implemented: `nearestSolstice` + `getMirrorDate` reuse `getSolsticesAndEquinoxes` dates; line label
   flips to the left side in the last 15 % of the range; chart rows are `useMemo`'d since hover

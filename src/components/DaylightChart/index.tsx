@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   AreaChart,
   Area,
@@ -20,7 +20,7 @@ import { useFeature } from '@/store/settingsStore'
 import type { DaylightDay } from '@/types'
 import { chartTheme, TWILIGHT_BANDS } from './chartTheme'
 import type { ChartTheme } from './chartTheme'
-import { ChartTooltip } from './ChartTooltip'
+import { ChartReadout } from './ChartReadout'
 import { ChartLegend } from './ChartLegend'
 
 interface Props {
@@ -45,7 +45,13 @@ export function DaylightChart({ data, lat, mainName, compare }: Props) {
   }, [data, lat, showTwilight, compareData])
   const monthTicks = useMemo(() => getMonthStartTicks(chartData.map((d) => d.date)), [chartData])
   const [hoveredDate, setHoveredDate] = useState<string | null>(null)
-  const mirror = showMirror ? findMirrorPoint(chartData, hoveredDate) : undefined
+  // Touch browsers fire mouseleave right after a tap; keep the tapped day selected
+  const pointerType = useRef<string>('mouse')
+  const today = format(new Date(), 'yyyy-MM-dd')
+  const hoveredPoint = hoveredDate ? chartData.find((d) => d.date === hoveredDate) : undefined
+  const readoutPoint = hoveredPoint ?? chartData.find((d) => d.date === today) ?? chartData[0]
+  // Line only while hovering; the readout names the mirror date for today too
+  const mirror = showMirror ? findMirrorPoint(chartData, readoutPoint?.date ?? null) : undefined
 
   return (
     <section
@@ -55,89 +61,105 @@ export function DaylightChart({ data, lat, mainName, compare }: Props) {
       <h2 className="mb-5 text-base font-semibold text-gray-900 dark:text-white">
         Daylight This Year
       </h2>
-      <ResponsiveContainer width="100%" height={240}>
-        <AreaChart
-          data={chartData}
-          margin={{ top: 4, right: 4, left: -16, bottom: 0 }}
-          accessibilityLayer
-          onMouseMove={(state) => setHoveredDate(state.activeLabel ?? null)}
-          onMouseLeave={() => setHoveredDate(null)}
-        >
-          <defs>
-            <linearGradient id="daylightGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={theme.daylight} stopOpacity={theme.daylightOpacity} />
-              <stop offset="95%" stopColor={theme.daylight} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <XAxis
-            dataKey="date"
-            tickLine={false}
-            axisLine={false}
-            tick={{ fontSize: 11, fill: theme.axis }}
-            ticks={monthTicks}
-            interval={0}
-            tickFormatter={(value: string) => format(parseISO(value), 'M')}
-          />
-          <YAxis
-            tickLine={false}
-            axisLine={false}
-            tick={{ fontSize: 11, fill: theme.axis }}
-            tickFormatter={(value: number) => `${value}h`}
-            {...(showTwilight
-              ? { domain: [0, 24], ticks: [0, 6, 12, 18, 24], allowDataOverflow: true }
-              : {})}
-          />
-          <Tooltip
-            content={
-              <ChartTooltip
-                theme={theme}
-                mirror={mirror}
-                mainName={mainName}
-                compareName={compare?.name}
+      <div
+        onPointerDown={(e) => (pointerType.current = e.pointerType)}
+        onPointerMove={(e) => (pointerType.current = e.pointerType)}
+      >
+        <ResponsiveContainer width="100%" height={240}>
+          <AreaChart
+            data={chartData}
+            margin={{ top: 4, right: 4, left: -16, bottom: 0 }}
+            accessibilityLayer
+            onMouseMove={(state) => setHoveredDate(state.activeLabel ?? null)}
+            onMouseLeave={() => {
+              if (pointerType.current !== 'touch') setHoveredDate(null)
+            }}
+            // Touch: a tap fires click, not mousemove (drag already moves the selection)
+            onClick={(state) => setHoveredDate(state.activeLabel ?? null)}
+          >
+            <defs>
+              <linearGradient id="daylightGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={theme.daylight} stopOpacity={theme.daylightOpacity} />
+                <stop offset="95%" stopColor={theme.daylight} stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <XAxis
+              dataKey="date"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11, fill: theme.axis }}
+              ticks={monthTicks}
+              interval={0}
+              tickFormatter={(value: string) => format(parseISO(value), 'M')}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11, fill: theme.axis }}
+              tickFormatter={(value: number) => `${value}h`}
+              {...(showTwilight
+                ? { domain: [0, 24], ticks: [0, 6, 12, 18, 24], allowDataOverflow: true }
+                : {})}
+            />
+            {/* Tooltip kept for the cursor line and active dots; details go to the readout */}
+            <Tooltip content={() => null} cursor={{ stroke: theme.axis, strokeWidth: 1 }} />
+            <Area
+              type="monotone"
+              dataKey="hours"
+              stackId="sky"
+              stroke={theme.daylight}
+              fill="url(#daylightGrad)"
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4, fill: theme.daylight, strokeWidth: 0 }}
+              isAnimationActive={false}
+            />
+            {showTwilight && renderTwilightAreas(theme)}
+            {compare && renderCompareLine(compare.name, theme)}
+            {showSeasonMarkers && renderSeasonMarkers(chartData, theme)}
+            {mirror && hoveredPoint && (
+              <ReferenceLine
+                x={mirror.date}
+                stroke={theme.mirror}
+                strokeDasharray="3 3"
+                strokeWidth={1.5}
+                label={{
+                  value: formatDayMonthEu(mirror.date),
+                  // Keep the label inside the plot near the right edge
+                  position:
+                    mirror.date > chartData[Math.floor(chartData.length * 0.85)]!.date
+                      ? 'insideTopRight'
+                      : 'insideTopLeft',
+                  fontSize: 10,
+                  fill: theme.mirror,
+                }}
               />
-            }
-          />
-          <Area
-            type="monotone"
-            dataKey="hours"
-            stackId="sky"
-            stroke={theme.daylight}
-            fill="url(#daylightGrad)"
-            strokeWidth={2}
-            dot={false}
-            activeDot={{ r: 4, fill: theme.daylight, strokeWidth: 0 }}
-            isAnimationActive={false}
-          />
-          {showTwilight && renderTwilightAreas(theme)}
-          {compare && renderCompareLine(compare.name, theme)}
-          {showSeasonMarkers && renderSeasonMarkers(chartData, theme)}
-          {mirror && (
+            )}
             <ReferenceLine
-              x={mirror.date}
-              stroke={theme.mirror}
-              strokeDasharray="3 3"
-              strokeWidth={1.5}
+              x={today}
+              stroke={theme.today}
+              strokeDasharray="4 2"
+              strokeWidth={2}
               label={{
-                value: formatDayMonthEu(mirror.date),
-                // Keep the label inside the plot near the right edge
-                position:
-                  mirror.date > chartData[Math.floor(chartData.length * 0.85)]!.date
-                    ? 'insideTopRight'
-                    : 'insideTopLeft',
+                value: 'Today',
+                position: 'insideTopRight',
                 fontSize: 10,
-                fill: theme.mirror,
+                fill: theme.today,
               }}
             />
-          )}
-          <ReferenceLine
-            x={format(new Date(), 'yyyy-MM-dd')}
-            stroke={theme.today}
-            strokeDasharray="4 2"
-            strokeWidth={2}
-            label={{ value: 'Today', position: 'insideTopRight', fontSize: 10, fill: theme.today }}
-          />
-        </AreaChart>
-      </ResponsiveContainer>
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      {readoutPoint && (
+        <ChartReadout
+          point={readoutPoint}
+          hovering={hoveredPoint !== undefined}
+          theme={theme}
+          mirror={mirror}
+          mainName={mainName}
+          compareName={compare?.name}
+        />
+      )}
       {(showTwilight || compare) && (
         <ChartLegend
           theme={theme}
