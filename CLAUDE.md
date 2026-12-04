@@ -24,9 +24,9 @@ GET https://api.open-meteo.com/v1/forecast
   ?latitude={lat}&longitude={lon}
   &daily=sunrise,sunset
   &timezone=auto
-  &forecast_days=2
+  &past_days=1&forecast_days=1
 ```
-Returns today + tomorrow; use index 0 for today.
+Returns yesterday + today; index 1 is today, index 0 feeds the "vs yesterday" delta.
 
 ### Open-Meteo — 12-month chart data (two requests in parallel)
 
@@ -95,7 +95,9 @@ lookups. The browser never calls `nominatim.openstreetmap.org` directly.
 
 ## State Management Patterns
 
-- **Zustand** — persisted global state only: `{ lat, lon, cityName }` and `{ theme }`
+- **Zustand** — persisted global state only. Current stores: `location` (`{ lat, lon, cityName, country }`),
+  `theme`. Planned (see roadmap): `settings` (feature flags), `favorites`, `compare`.
+  New stores get their own file in `src/store/` and a `daylight-*` localStorage key
 - **React Query** — all async data fetching; cache today's data for 10 min, year data for 1 hour
 - Keep component state local unless it needs to survive navigation or be shared
 
@@ -131,12 +133,136 @@ Claude Code should:
 
 ---
 
-## Recommended Additional Features (not yet implemented)
+## Feature Roadmap (planned — implement in phase order)
 
+One branch + PR per phase: `burntsocket/feat/<short-desc>`. Phase 2 (toggles) comes early so every
+later feature is gated behind a flag from day one. Update README (structure, test table, PWA
+table) and this file as each phase lands; mark the phase ✅ here when merged.
+
+| Phase | Feature                  | Branch                           | New deps                    |
+|-------|--------------------------|----------------------------------|-----------------------------|
+| 1     | European date format     | `burntsocket/feat/eu-dates`      | none                        |
+| 2     | Feature toggles          | `burntsocket/feat/feature-flags` | none                        |
+| 3     | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
+| 4     | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
+| 5     | Favorite places          | `burntsocket/feat/favorites`     | none                        |
+| 6     | Compare with other city  | `burntsocket/feat/compare`       | none                        |
+| 7     | Pick location from map   | `burntsocket/feat/map-picker`    | leaflet, react-leaflet      |
+
+### Cross-cutting rules
+- Chart logic moves out of `DaylightChart/index.tsx` into pure, tested utils
+  (`src/utils/chartData.ts`, `solar.ts`, `mirror.ts`); the component only composes.
+- **Recharts 2 gotcha**: it only recognises its own element types as *direct* children of a chart.
+  Custom wrapper components around `<Area>`/`<ReferenceLine>` won't render — use helper
+  *functions* that return element arrays (`{renderTwilightAreas(...)}`), not `<TwilightAreas/>`.
+- A feature switched off must cost nothing: no rendering, no queries (`enabled: false`).
+- `LocationSearch` gains `placeholder` / `ariaLabel` props so it can be reused for compare.
+- All picking flows (search, favorites, map) take a `target: 'main' | 'compare'`.
+
+### Phase 1 — European date format (`d.M.yyyy`, e.g. `20.12.2026`, `4.12.2026`)
+- `src/utils/format.ts`: `formatDateEu(iso)` → `4.12.2026`, `formatDayMonthEu(iso)` → `4.12.`,
+  `formatWeekdayDateEu(iso)` → `Friday 4.12.2026`. One `EU_DATE` pattern constant so leading
+  zeros (`dd.MM.yyyy`) are a one-line change.
+- Apply to: panel header (was `EEEE, MMMM d, yyyy`), chart tooltip (was `MMM d`), season marker
+  labels (`Mar Eq` → `Eq 20.3.`, `Jun Sol` → `Sol 21.6.`), footer (`Built 4.12.2026 10:00 UTC`).
+- Times stay 24 h `HH:mm`. X-axis month numbers unchanged.
+- Tests: single-digit day/month, Dec 31, Feb 29 (leap), invalid input.
+
+### Phase 2 — Feature toggles
+- `src/store/settingsStore.ts` (key `daylight-settings`): `features: Record<FeatureKey, boolean>`,
+  `setFeature(key, on)`. Use zustand `persist` `version` + `migrate`/merge so flags added later
+  fall back to their defaults instead of `undefined`.
+
+| `FeatureKey`    | Label in UI                     | Default |
+|-----------------|---------------------------------|---------|
+| `twilight`      | Twilight bands                  | on      |
+| `mirrorHover`   | Show mirror day on hover        | on      |
+| `seasonMarkers` | Solstice & equinox markers      | on      |
+| `favorites`     | Favorite places                 | on      |
+| `compare`       | Compare with another city       | off     |
+| `mapPicker`     | Choose location from map        | on      |
+
+- `src/components/SettingsMenu/`: gear button (`aria-expanded`, `aria-controls`) opening a popover
+  with a `<fieldset><legend>Features</legend>` of native checkboxes. Esc / outside click closes,
+  focus returns to the button.
+- Header gets crowded (search + favorites + map + settings + theme): wrap controls onto a second
+  row below `sm`.
+- Existing solstice/equinox markers move behind `seasonMarkers`.
+
+### Phase 3 — Twilight overlay
+- Open-Meteo daily has no twilight variables → compute locally (no extra requests, works offline).
+- `src/utils/solar.ts` (NOAA low-precision algorithm, ±1–2 min):
+  `solarDeclination(date)`, `equationOfTime(date)`,
+  `dayLengthMinutes(date, lat, altitudeDeg)` → 0 if the sun never reaches the altitude,
+  1440 if it never drops below it (polar day / white nights),
+  `eventTimesUtc(date, lat, lon, altitudeDeg)` → `{ rise: Date | null, set: Date | null }`.
+- Altitudes: sunrise/sunset −0.833°, civil −6°, nautical −12°, astronomical −18°.
+- Chart: stacked `<Area stackId="sky">` bands on top of the API daylight value:
+  daylight → +civil → +nautical → +astronomical, indigo shades with falling opacity; Y domain
+  fixed `[0, 24]` while bands are shown. Band height = `len(alt) − len(next higher alt)` from the
+  local calc, so mixing API daylight + calc twilight stays consistent.
+- Tooltip: daylight, plus "with civil twilight Xh Ym" etc.; small legend under the chart.
+- Panel: civil dawn / civil dusk times (`—` when not occurring). Needs location's UTC offset →
+  add `utcOffsetSeconds` (Open-Meteo `utc_offset_seconds`) to `DaylightToday`; format via
+  offset like `parseAsUtc`, never the browser timezone.
+- Tests: equator ≈ 12 h, Helsinki Jun 21 (astronomical night absent → 1440), Tromsø Dec 21
+  (polar night: daylight 0, civil > 0), Dec 31 → Jan 1, Feb 29, sunrise cross-check against
+  a recorded Open-Meteo value within ±3 min.
+
+### Phase 4 — Mirror day on hover
+- Purpose: show the other date with the *same* day length ("when is daylight equally long?").
+  Day length is symmetric around the solstices, so: hovered date `D`, nearest solstice `S`
+  (Jun 21 / Dec 21, also previous/next year); mirror `M = S + (S − D)`. E.g. hover 1.2. → line at
+  ~9.11.; hover 1.5. → ~11.8. The mirror lands on the other side of the equinox. Tie → later solstice.
+- If `M` falls outside the chart range, shift ±1 year (day length repeats yearly).
+- `src/utils/mirror.ts`: `getMirrorDate(date, rangeStart, rangeEnd): string | null`.
+- Chart keeps `hoveredDate` in local state via `onMouseMove` (`activeLabel`) / `onMouseLeave`;
+  renders a dashed violet `ReferenceLine` at `M` with label `d.M. · 13.2h`. Tooltip adds the
+  mirror date + hours. Enable Recharts `accessibilityLayer` so arrow keys drive the same state.
+- Tests: solstice itself (mirror = self), equinox ↔ other equinox, Dec 31, leap year,
+  out-of-range wrap; mirrored day length within a few minutes of the hovered one.
+
+### Phase 5 — Favorite places
+- `src/store/favoritesStore.ts` (key `daylight-favorites`): `favorites: Location[]`, `add`, `remove`,
+  max 10. Dedupe via `locationKey(loc)` (lat/lon rounded to 2 decimals) in `src/utils/location.ts`.
+- Star toggle in `DaylightPanel` header (`aria-pressed`, label "Add Helsinki to favorites").
+- `src/components/FavoritesMenu/`: header menu button → list; selecting sets the main location,
+  per-row remove button; when `compare` is on, each row also has a "Compare" action.
+- Tests: `locationKey` rounding/negatives, store add/dedupe/limit/remove.
+
+### Phase 6 — Compare with another city
+- `src/store/compareStore.ts` (key `daylight-compare`): `compareLocation: Location | null`.
+- Data: reuse `useDaylightYear` / `useDaylightToday` with compare coords (query keys already
+  include coords, so caching is free); `enabled` only when flag on and location set.
+- `src/utils/chartData.ts`: `mergeSeries(main, compare)` → `{ date, hours, compareHours? }[]`,
+  joined by local date (zones may differ by a day at the edges → leave gaps, not zeros).
+- Chart: compare series as a `<Line>` (no fill, sky/teal, passes contrast in both themes) with a
+  legend naming both cities. Twilight bands and mirror line stay main-location only.
+- `src/components/CompareCard/`: below the main panel — picker (search / favorites / map) when
+  empty; otherwise city, sunrise, sunset, duration, difference vs main ("+2h 13m vs Helsinki"),
+  swap and close buttons.
+- Tests: `mergeSeries` (equal ranges, offset ranges, empty compare), difference formatting.
+
+### Phase 7 — Choose location from map
+- **New deps — ask the user to run**: `npm install leaflet react-leaflet` and
+  `npm install -D @types/leaflet` (react-leaflet v5 supports React 19).
+- `src/components/MapPicker/` loaded via `React.lazy` + `Suspense` so Leaflet (+ its CSS) stays
+  out of the main bundle (Lighthouse Performance > 90).
+- Native `<dialog>` + `showModal()` (focus trap, Esc). Centred on current location; click places a
+  `CircleMarker` (avoids Leaflet's broken default marker image paths under Vite); "Use this
+  location" → `reverseGeocode` → `onSelect(target)`. Lat/lon number inputs as keyboard fallback.
+- Tiles: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, attribution "© OpenStreetMap
+  contributors" required. OSM tile policy: no bulk prefetch — Workbox `CacheFirst`,
+  `maxEntries: 200`, 7 days. Offline: show "Map needs a connection" instead of blank tiles.
+  Dark mode: CSS filter on the tile pane.
+- `reverseGeocode` fallback when no city (sea, wilderness): coordinate label `60.17°N 24.94°E`
+  via `formatCoords()` in `src/utils/location.ts` instead of `Unknown`.
+
+### Backlog (unplanned)
 - **Share button**: `/?lat=60.17&lon=24.93` URL encoding
 - **Notifications**: optional browser notification at sunrise/sunset
-- **Multi-location compare**: pin up to 3 locations, overlay curves
 - **Stats panel**: longest/shortest day, days until next solstice
+- `solar.ts` could replace both archive requests entirely (fully offline curve) — revisit after Phase 3
 
 ---
 
