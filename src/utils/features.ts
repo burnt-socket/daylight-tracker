@@ -7,6 +7,7 @@ export const FEATURES = [
   { key: 'mirrorHover', label: 'Same-daylight day on hover', defaultOn: true },
   { key: 'favorites', label: 'Favorite places', defaultOn: true },
   { key: 'compare', label: 'Compare with another city', defaultOn: false },
+  { key: 'mapPicker', label: 'Choose location from map', defaultOn: true },
   { key: 'seasonMarkers', label: 'Solstice & equinox markers', defaultOn: true },
 ] as const satisfies ReadonlyArray<{ key: string; label: string; defaultOn: boolean }>
 

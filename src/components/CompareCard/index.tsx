@@ -2,6 +2,7 @@ import { useFeature } from '@/store/settingsStore'
 import { useFavoritesStore } from '@/store/favoritesStore'
 import { locationKey } from '@/utils/location'
 import { LocationSearch } from '@/components/LocationSearch'
+import { MapPicker } from '@/components/MapPicker'
 import type { DaylightToday, Location } from '@/types'
 import { CompareStats } from './CompareStats'
 
@@ -54,6 +55,7 @@ export function CompareCard({
 
 function ComparePicker({ main, onPick }: { main: Location; onPick: (l: Location) => void }) {
   const showFavorites = useFeature('favorites')
+  const showMapPicker = useFeature('mapPicker')
   const favorites = useFavoritesStore((s) => s.favorites)
   const others = showFavorites ? favorites.filter((f) => locationKey(f) !== locationKey(main)) : []
   return (
@@ -64,6 +66,9 @@ function ComparePicker({ main, onPick }: { main: Location; onPick: (l: Location)
         ariaLabel="Search for a city to compare"
         widthClass="w-full"
       />
+      {showMapPicker && (
+        <MapPicker onSelect={onPick} center={main} variant="text" label="Pick on map" />
+      )}
       {others.length > 0 && (
         <ul aria-label="Compare with a favorite" className="flex flex-wrap gap-2">
           {others.map((f) => (

@@ -14,6 +14,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { SettingsMenu } from '@/components/SettingsMenu'
 import { FavoritesMenu } from '@/components/FavoritesMenu'
 import { CompareCard } from '@/components/CompareCard'
+import { MapPicker } from '@/components/MapPicker'
 import { useCompare } from '@/hooks/useCompare'
 import { useFeature } from '@/store/settingsStore'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -24,6 +25,7 @@ export default function App() {
   const { location, setLocation } = useLocationStore()
   const { theme } = useThemeStore()
   const showFavorites = useFeature('favorites')
+  const showMapPicker = useFeature('mapPicker')
 
   const coords = location ?? (geo.status === 'success' ? geo.coords : null)
   const { data: today, isLoading: todayLoading } = useDaylightToday(coords)
@@ -49,8 +51,9 @@ export default function App() {
             </h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <LocationSearch onSelect={setLocation} />
+            <LocationSearch onSelect={setLocation} widthClass="w-36 sm:w-44" />
             {showFavorites && <FavoritesMenu onSelect={setLocation} />}
+            {showMapPicker && <MapPicker onSelect={setLocation} center={coords} />}
             <SettingsMenu />
             <ThemeToggle />
           </div>

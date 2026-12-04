@@ -23,3 +23,10 @@ export function removeFavorite(favorites: Location[], loc: Coordinates): Locatio
   const key = locationKey(loc)
   return favorites.filter((f) => locationKey(f) !== key)
 }
+
+/** `60.17°N 24.94°E` — label for places without a name (sea, wilderness). */
+export function formatCoords(lat: number, lon: number): string {
+  const part = (n: number, pos: string, neg: string) =>
+    `${Math.abs(n).toFixed(2)}°${n < 0 ? neg : pos}`
+  return `${part(lat, 'N', 'S')} ${part(lon, 'E', 'W')}`
+}

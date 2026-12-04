@@ -8,13 +8,13 @@ Live: https://daylight-tracker-pi.vercel.app
 
 ## Required tools
 
-| Tool | Version | Install |
-|------|---------|---------|
-| Node.js | 20+ | https://nodejs.org or `nvm` |
-| npm | 10+ | bundled with Node.js |
-| Git | any | `sudo apt install git` |
-| GitHub CLI | any | `sudo apt install gh` |
-| Vercel CLI | any | `npm i -g vercel` |
+| Tool       | Version | Install                     |
+|------------|---------|-----------------------------|
+| Node.js    | 20+     | https://nodejs.org or `nvm` |
+| npm        | 10+     | bundled with Node.js        |
+| Git        | any     | `sudo apt install git`      |
+| GitHub CLI | any     | `sudo apt install gh`       |
+| Vercel CLI | any     | `npm i -g vercel`           |
 
 No API keys required. The app uses [Open-Meteo](https://open-meteo.com) (free, no auth) for weather data and proxies [Nominatim](https://nominatim.openstreetmap.org) reverse geocoding through a Vercel edge function so the public API is never called directly from users' browsers.
 
@@ -22,12 +22,13 @@ No API keys required. The app uses [Open-Meteo](https://open-meteo.com) (free, n
 
 ## External services
 
-| Service | Purpose | Auth |
-|---------|---------|------|
-| [Open-Meteo](https://open-meteo.com) | Sunrise/sunset data, city search | None |
-| [Nominatim](https://nominatim.openstreetmap.org) | Reverse geocoding (coords → city name) — called server-side only | None |
-| [GitHub](https://github.com) | Source control, CI via GitHub Actions | SSH key or token |
-| [Vercel](https://vercel.com) | Hosting, edge functions, production deploys | Account + project secrets |
+| Service                                               | Purpose                                                          | Auth                      |
+|-------------------------------------------------------|------------------------------------------------------------------|---------------------------|
+| [Open-Meteo](https://open-meteo.com)                  | Sunrise/sunset data, city search                                 | None                      |
+| [Nominatim](https://nominatim.openstreetmap.org)      | Reverse geocoding (coords → city name) — called server-side only | None                      |
+| [OpenStreetMap tiles](https://tile.openstreetmap.org) | Map picker background (attribution shown)                        | None                      |
+| [GitHub](https://github.com)                          | Source control, CI via GitHub Actions                            | SSH key or token          |
+| [Vercel](https://vercel.com)                          | Hosting, edge functions, production deploys                      | Account + project secrets |
 
 Vercel secrets required in the GitHub repository (`Settings → Secrets → Actions`):
 
@@ -118,8 +119,8 @@ npm run test:coverage  # generates coverage/index.html
 | `src/utils/chartData.test.ts` | 13    | Chart rows: API daylight + stacked twilight bands, 24 h cap, compare-city join by date                                    |
 | `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                         |
 | `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                     |
-| `src/utils/location.test.ts`  | 10    | `locationKey` (rounding, sign, −0) and favorites list add/dedupe/limit/remove                                             |
-| `src/utils/geocoding.test.ts` | 10    | `searchCities`, `reverseGeocode` (mocked axios)                                                                           |
+| `src/utils/location.test.ts`  | 13    | `locationKey` (rounding, sign, −0), favorites list add/dedupe/limit/remove, `formatCoords`                                |
+| `src/utils/geocoding.test.ts` | 12    | `searchCities`, `reverseGeocode` (mocked axios; town/village/municipality fallbacks, address-less sea response)           |
 
 Tests use [Vitest](https://vitest.dev). No real API calls are made — the utility layer is pure functions with no network dependency.
 
@@ -199,7 +200,8 @@ src/
     FavoriteToggle/    # Star button: save/unsave the current place
     FavoritesMenu/     # Header popover listing saved places
     DaylightChart/     # 12-month area chart: twilight bands, compare line, same-daylight hover line, markers, tooltip, legend
-    CompareCard/       # Second city: picker (search + favorite chips) or today's figures vs main
+    CompareCard/       # Second city: picker (search + favorite chips + map) or today's figures vs main
+    MapPicker/         # Map dialog (Leaflet + OSM tiles, lazy-loaded) with lat/lon inputs
     LocationSearch/    # City search with autocomplete
     SettingsMenu/      # Gear popover with feature on/off checkboxes
     ThemeToggle/       # Dark/light mode button
@@ -210,6 +212,7 @@ src/
     useDaylightYear.ts     # 12-month data via React Query
     useDismiss.ts          # Esc / outside-click close for popovers
     useCompare.ts          # Compare city store + its today/year queries (off when flag off)
+    useOnline.ts           # Live navigator.onLine
   store/
     locationStore.ts   # Zustand: coordinates + city name (persisted)
     themeStore.ts      # Zustand: dark/light preference (persisted)
@@ -224,7 +227,7 @@ src/
     solar.ts           # Local solar position: day length per sun altitude, twilight times
     chartData.ts       # Chart rows (daylight + stacked twilight bands)
     mirror.ts          # Same-daylight date: reflection across the nearest solstice
-    location.ts        # Location identity key + favorites list operations
+    location.ts        # Location identity key, favorites list operations, coordinate labels
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx
@@ -237,11 +240,12 @@ src/
 
 After the first load, the app works fully offline — all static assets are precached by the Workbox service worker generated by `vite-plugin-pwa`. Open-Meteo API responses are cached at the service worker layer with these TTLs:
 
-| Endpoint | Strategy | TTL |
-|----------|----------|-----|
-| Open-Meteo forecast | NetworkFirst | 10 min |
-| Open-Meteo archive | StaleWhileRevalidate | 1 hour |
-| Open-Meteo geocoding | StaleWhileRevalidate | 24 hours |
+| Endpoint                         | Strategy                  | TTL      |
+|----------------------------------|---------------------------|----------|
+| Open-Meteo forecast              | NetworkFirst              | 10 min   |
+| Open-Meteo archive               | StaleWhileRevalidate      | 1 hour   |
+| Open-Meteo geocoding             | StaleWhileRevalidate      | 24 hours |
+| OpenStreetMap tiles (map picker) | CacheFirst, max 200 tiles | 7 days   |
 
 `/api/reverse-geocode` is not service-worker-cached (no offline fallback for a fresh
 reverse-geocode lookup), but the edge function sets `Cache-Control: s-maxage=86400` so
