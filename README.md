@@ -118,6 +118,7 @@ npm run test:coverage  # generates coverage/index.html
 | `src/utils/chartData.test.ts` | 8     | Chart rows: API daylight + stacked twilight bands, 24 h cap                                                                |
 | `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                          |
 | `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                      |
+| `src/utils/location.test.ts`  | 10    | `locationKey` (rounding, sign, −0) and favorites list add/dedupe/limit/remove                                              |
 | `src/utils/geocoding.test.ts` | 10    | `searchCities`, `reverseGeocode` (mocked axios)                                                                            |
 
 Tests use [Vitest](https://vitest.dev). No real API calls are made — the utility layer is pure functions with no network dependency.
@@ -195,11 +196,13 @@ public/
 src/
   components/
     DaylightPanel/     # Today's sunrise/sunset card + civil dawn/dusk
+    FavoriteToggle/    # Star button: save/unsave the current place
+    FavoritesMenu/     # Header popover listing saved places
     DaylightChart/     # 12-month area chart: twilight bands, same-daylight hover line, markers, tooltip, legend
     LocationSearch/    # City search with autocomplete
     SettingsMenu/      # Gear popover with feature on/off checkboxes
     ThemeToggle/       # Dark/light mode button
-    ui/                # Skeleton, ErrorBoundary
+    ui/                # Skeleton, ErrorBoundary, StarIcon, shared icon-button class
   hooks/
     useGeolocation.ts      # Browser geolocation
     useDaylightToday.ts    # Today's data via React Query
@@ -209,6 +212,7 @@ src/
     locationStore.ts   # Zustand: coordinates + city name (persisted)
     themeStore.ts      # Zustand: dark/light preference (persisted)
     settingsStore.ts   # Zustand: feature on/off flags (persisted)
+    favoritesStore.ts  # Zustand: saved places, max 10 (persisted)
   utils/
     daylight.ts        # Pure functions: duration, delta, formatting, astronomical events
     daylight.test.ts   # unit tests
@@ -217,6 +221,7 @@ src/
     solar.ts           # Local solar position: day length per sun altitude, twilight times
     chartData.ts       # Chart rows (daylight + stacked twilight bands)
     mirror.ts          # Same-daylight date: reflection across the nearest solstice
+    location.ts        # Location identity key + favorites list operations
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx
