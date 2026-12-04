@@ -142,7 +142,7 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 | Phase | Feature                  | Branch                           | New deps                    |
 |-------|--------------------------|----------------------------------|-----------------------------|
 | 1 ✅  | European date format     | `burntsocket/feat/eu-dates`      | none                        |
-| 2     | Feature toggles          | `burntsocket/feat/feature-flags` | none                        |
+| 2 ✅  | Feature toggles          | `burntsocket/feat/feature-flags` | none                        |
 | 3     | Twilight overlay         | `burntsocket/feat/twilight`      | none                        |
 | 4     | Mirror day on hover      | `burntsocket/feat/mirror-hover`  | none                        |
 | 5     | Favorite places          | `burntsocket/feat/favorites`     | none                        |
@@ -169,24 +169,28 @@ table) and this file as each phase lands; mark the phase ✅ here when merged.
 - Tests: single-digit day/month, Dec 31, Feb 29 (leap), invalid input.
 
 ### Phase 2 — Feature toggles
-- `src/store/settingsStore.ts` (key `daylight-settings`): `features: Record<FeatureKey, boolean>`,
-  `setFeature(key, on)`. Use zustand `persist` `version` + `migrate`/merge so flags added later
-  fall back to their defaults instead of `undefined`.
+- `src/utils/features.ts`: `FEATURES` registry (`key`, `label`, `defaultOn`); `FeatureKey` is derived
+  from it. **Each later phase appends its own entry** — the menu lists only registered features,
+  so no checkbox appears before its feature exists.
+- `src/store/settingsStore.ts` (key `daylight-settings`): `features`, `setFeature(key, on)`, plus
+  `useFeature(key)` hook. `persist` `merge` runs `mergeFeatureFlags` on every load, so flags added
+  later fall back to their defaults and removed ones are dropped.
+
+Planned registry entries (✅ = registered):
 
 | `FeatureKey`    | Label in UI                     | Default |
 |-----------------|---------------------------------|---------|
 | `twilight`      | Twilight bands                  | on      |
 | `mirrorHover`   | Show mirror day on hover        | on      |
-| `seasonMarkers` | Solstice & equinox markers      | on      |
+| `seasonMarkers` | Solstice & equinox markers ✅   | on      |
 | `favorites`     | Favorite places                 | on      |
 | `compare`       | Compare with another city       | off     |
 | `mapPicker`     | Choose location from map        | on      |
 
 - `src/components/SettingsMenu/`: gear button (`aria-expanded`, `aria-controls`) opening a popover
-  with a `<fieldset><legend>Features</legend>` of native checkboxes. Esc / outside click closes,
-  focus returns to the button.
-- Header gets crowded (search + favorites + map + settings + theme): wrap controls onto a second
-  row below `sm`.
+  with a `<fieldset><legend>Features</legend>` of native checkboxes. Esc / outside click closes
+  (shared `src/hooks/useDismiss.ts` — reuse for the favorites menu), Esc returns focus to the button.
+- Header is `flex-wrap`: controls drop to a right-aligned second row on narrow screens.
 - Existing solstice/equinox markers move behind `seasonMarkers`.
 
 ### Phase 3 — Twilight overlay

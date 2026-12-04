@@ -193,19 +193,23 @@ src/
     DaylightPanel/     # Today's sunrise/sunset card
     DaylightChart/     # 12-month area chart with solstice/equinox markers
     LocationSearch/    # City search with autocomplete
+    SettingsMenu/      # Gear popover with feature on/off checkboxes
     ThemeToggle/       # Dark/light mode button
     ui/                # Skeleton, ErrorBoundary
   hooks/
     useGeolocation.ts      # Browser geolocation
     useDaylightToday.ts    # Today's data via React Query
     useDaylightYear.ts     # 12-month data via React Query
+    useDismiss.ts          # Esc / outside-click close for popovers
   store/
     locationStore.ts   # Zustand: coordinates + city name (persisted)
     themeStore.ts      # Zustand: dark/light preference (persisted)
+    settingsStore.ts   # Zustand: feature on/off flags (persisted)
   utils/
     daylight.ts        # Pure functions: duration, delta, formatting, astronomical events
     daylight.test.ts   # unit tests
     format.ts          # European date formatting (d.M.yyyy)
+    features.ts        # Feature registry, default + merged flags
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx

@@ -11,6 +11,7 @@ import {
 import { format, parseISO } from 'date-fns'
 import { minutesToHours, getSolsticesAndEquinoxes, getMonthStartTicks } from '@/utils/daylight'
 import { useThemeStore } from '@/store/themeStore'
+import { useFeature } from '@/store/settingsStore'
 import { formatDateEu } from '@/utils/format'
 import type { DaylightDay } from '@/types'
 
@@ -21,11 +22,12 @@ interface Props {
 export function DaylightChart({ data }: Props) {
   const { theme } = useThemeStore()
   const isDark = theme === 'dark'
+  const showSeasonMarkers = useFeature('seasonMarkers')
   const today = format(new Date(), 'yyyy-MM-dd')
 
   const currentYear = new Date().getFullYear()
   const visibleEvents =
-    data.length > 0
+    showSeasonMarkers && data.length > 0
       ? [
           ...getSolsticesAndEquinoxes(currentYear - 1),
           ...getSolsticesAndEquinoxes(currentYear),
