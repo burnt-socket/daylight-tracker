@@ -1,0 +1,11 @@
+// Imported into the Workbox service worker: clicking a sunrise/sunset notification
+// focuses an open Daylight window, or opens one.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => 'focus' in w)
+      return open ? open.focus() : self.clients.openWindow('/')
+    })
+  )
+})

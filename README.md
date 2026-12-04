@@ -111,19 +111,21 @@ npm run test:coverage  # generates coverage/index.html
 
 ### What is tested
 
-| File                          | Tests | What they cover                                                                                                           |
-|-------------------------------|-------|---------------------------------------------------------------------------------------------------------------------------|
-| `src/utils/daylight.test.ts`  | 40    | `calcDurationMinutes`, `formatDuration(Diff)`, `formatDelta`, `minutesToHours`, solstices/equinoxes, `getMonthStartTicks` |
-| `src/utils/format.test.ts`    | 21    | European dates (`d.M.yyyy`), date ranges, `formatClockAtOffset`, `formatDaysUntil`                                        |
-| `src/utils/solar.test.ts`     | 20    | Solar position, day length per sun altitude, twilight event times, polar day/night, pole and leap-day edges               |
-| `src/utils/chartData.test.ts` | 13    | Chart rows: API daylight + stacked twilight bands, 24 h cap, compare-city join by date                                    |
-| `src/utils/features.test.ts`  | 7     | Feature flag defaults and persisted-state merging                                                                         |
-| `src/utils/mirror.test.ts`    | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                     |
-| `src/utils/polar.test.ts`     | 13    | Polar night / midnight sun detection, end date and full period bounds (Tromsø, Antarctica, North Pole)                    |
-| `src/utils/share.test.ts`     | 18    | Share link build/parse round-trip incl. comparison city, rounding, escaping, range checks, param stripping                |
-| `src/utils/stats.test.ts`     | 9     | Upcoming solstices/equinoxes, longest/shortest day per hemisphere, polar periods, equator tie                             |
-| `src/utils/location.test.ts`  | 13    | `locationKey` (rounding, sign, −0), favorites list add/dedupe/limit/remove, `formatCoords`                                |
-| `src/utils/geocoding.test.ts` | 12    | `searchCities`, `reverseGeocode` (mocked axios; town/village/municipality fallbacks, address-less sea response)           |
+| File                              | Tests | What they cover                                                                                                           |
+|-----------------------------------|-------|---------------------------------------------------------------------------------------------------------------------------|
+| `src/utils/daylight.test.ts`      | 40    | `calcDurationMinutes`, `formatDuration(Diff)`, `formatDelta`, `minutesToHours`, solstices/equinoxes, `getMonthStartTicks` |
+| `src/utils/format.test.ts`        | 21    | European dates (`d.M.yyyy`), date ranges, `formatClockAtOffset`, `formatDaysUntil`                                        |
+| `src/utils/solar.test.ts`         | 20    | Solar position, day length per sun altitude, twilight event times, polar day/night, pole and leap-day edges               |
+| `src/utils/chartData.test.ts`     | 13    | Chart rows: API daylight + stacked twilight bands, 24 h cap, compare-city join by date                                    |
+| `src/utils/features.test.ts`      | 7     | Feature flag defaults and persisted-state merging                                                                         |
+| `src/utils/mirror.test.ts`        | 15    | Nearest solstice, same-daylight mirror date, range shifting, leap day                                                     |
+| `src/utils/polar.test.ts`         | 13    | Polar night / midnight sun detection, end date and full period bounds (Tromsø, Antarctica, North Pole)                    |
+| `src/utils/share.test.ts`         | 18    | Share link build/parse round-trip incl. comparison city, rounding, escaping, range checks, param stripping                |
+| `src/utils/stats.test.ts`         | 9     | Upcoming solstices/equinoxes, longest/shortest day per hemisphere, polar periods, equator tie                             |
+| `src/utils/notify.test.ts`        | 11    | Next sunrise/sunset scheduling (both hemispheres, New Year, polar), notification text/tag                                 |
+| `src/utils/browserNotify.test.ts` | 8     | Permission helpers, service-worker vs constructor notifications (mocked globals)                                          |
+| `src/utils/location.test.ts`      | 13    | `locationKey` (rounding, sign, −0), favorites list add/dedupe/limit/remove, `formatCoords`                                |
+| `src/utils/geocoding.test.ts`     | 12    | `searchCities`, `reverseGeocode` (mocked axios; town/village/municipality fallbacks, address-less sea response)           |
 
 Tests use [Vitest](https://vitest.dev). No real API calls are made — the utility layer is pure functions with no network dependency.
 
@@ -197,6 +199,7 @@ public/
   icon-maskable-192.png     # Maskable PWA icon 192×192
   icon-maskable-512.png     # Maskable PWA icon 512×512
   apple-touch-icon.png      # iOS home screen icon 180×180
+  notification-click.js     # Imported into the service worker: notification click focuses the app
 src/
   components/
     DaylightPanel/     # Today's sunrise/sunset card + civil dawn/dusk
@@ -219,6 +222,7 @@ src/
     useCompare.ts          # Compare city store + its today/year queries (off when flag off)
     useOnline.ts           # Live navigator.onLine
     useSharedLocation.ts   # Applies share links (main + optional c-prefixed comparison city) on load
+    useSunNotifications.ts # Timer for sunrise/sunset notifications while the app is open
   store/
     locationStore.ts   # Zustand: coordinates + city name (persisted)
     themeStore.ts      # Zustand: dark/light preference (persisted)
@@ -237,6 +241,8 @@ src/
     polar.ts           # Polar night / midnight sun detection and end date
     share.ts           # Share link build / parse / strip
     stats.ts           # Year stats: upcoming solstices/equinoxes, extremes, polar periods
+    notify.ts          # Next sunrise/sunset event + notification text
+    browserNotify.ts   # Notification permission + show via service worker or constructor
     geocoding.ts       # Open-Meteo city search + reverse geocoding via /api proxy
   types/index.ts
   App.tsx

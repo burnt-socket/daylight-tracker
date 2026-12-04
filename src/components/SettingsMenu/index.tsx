@@ -2,6 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useSettingsStore } from '@/store/settingsStore'
 import { useDismiss } from '@/hooks/useDismiss'
 import { FEATURES } from '@/utils/features'
+import type { FeatureKey } from '@/utils/features'
+import { notificationPermission, requestNotificationPermission } from '@/utils/browserNotify'
+import type { NotifyPermission } from '@/utils/browserNotify'
 import { ICON_BUTTON_CLASS } from '@/components/ui/iconButton'
 
 /** Gear button opening a popover with one checkbox per toggleable feature. */
@@ -46,31 +49,82 @@ interface FeaturePanelProps {
 }
 
 function FeaturePanel({ id, panelRef }: FeaturePanelProps) {
-  const { features, setFeature } = useSettingsStore()
   return (
     <div
       id={id}
-      className="animate-fade-in absolute right-0 z-20 mt-1 w-64 rounded-lg border border-gray-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+      className="animate-fade-in absolute right-0 z-20 mt-1 w-72 rounded-lg border border-gray-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-800"
     >
       <fieldset ref={panelRef}>
         <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
           Features
         </legend>
-        {FEATURES.map((f) => (
-          <label
-            key={f.key}
-            className="flex cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1.5 text-sm text-gray-800 hover:bg-amber-50 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            <input
-              type="checkbox"
-              checked={features[f.key]}
-              onChange={(e) => setFeature(f.key, e.target.checked)}
-              className="h-4 w-4 accent-amber-500"
-            />
-            {f.label}
-          </label>
-        ))}
+        {FEATURES.map((f) =>
+          f.key === 'notifications' ? (
+            <NotificationsCheckbox key={f.key} label={f.label} hint={f.hint} />
+          ) : (
+            <FeatureCheckbox key={f.key} featureKey={f.key} label={f.label} />
+          )
+        )}
       </fieldset>
+    </div>
+  )
+}
+
+const ROW_CLASS =
+  'flex cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1.5 text-sm text-gray-800 hover:bg-amber-50 dark:text-slate-200 dark:hover:bg-slate-700'
+
+function FeatureCheckbox({ featureKey, label }: { featureKey: FeatureKey; label: string }) {
+  const checked = useSettingsStore((s) => s.features[featureKey])
+  const setFeature = useSettingsStore((s) => s.setFeature)
+  return (
+    <label className={ROW_CLASS}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => setFeature(featureKey, e.target.checked)}
+        className="h-4 w-4 accent-amber-500"
+      />
+      {label}
+    </label>
+  )
+}
+
+/** Turning notifications on asks the browser for permission; off if it's refused. */
+function NotificationsCheckbox({ label, hint }: { label: string; hint: string }) {
+  const enabled = useSettingsStore((s) => s.features.notifications)
+  const setFeature = useSettingsStore((s) => s.setFeature)
+  const [permission, setPermission] = useState<NotifyPermission>(notificationPermission)
+  const hintId = useId()
+
+  async function toggle(on: boolean) {
+    if (!on) return setFeature('notifications', false)
+    const result = await requestNotificationPermission()
+    setPermission(result)
+    setFeature('notifications', result === 'granted')
+  }
+
+  const note =
+    permission === 'unsupported'
+      ? 'Not supported in this browser.'
+      : permission === 'denied'
+        ? 'Blocked — allow notifications for this site in your browser settings.'
+        : hint
+  return (
+    <div>
+      <label className={ROW_CLASS}>
+        <input
+          type="checkbox"
+          checked={enabled && permission === 'granted'}
+          disabled={permission === 'unsupported'}
+          onChange={(e) => void toggle(e.target.checked)}
+          aria-describedby={hintId}
+          className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+        />
+        {label}
+      </label>
+      <p id={hintId} className="-mt-0.5 pb-1 pl-8 pr-1.5 text-xs text-gray-500 dark:text-slate-400">
+        {note}
+      </p>
     </div>
   )
 }

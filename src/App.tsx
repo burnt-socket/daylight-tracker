@@ -18,6 +18,7 @@ import { MapPicker } from '@/components/MapPicker'
 import { StatsPanel } from '@/components/StatsPanel'
 import { useCompare } from '@/hooks/useCompare'
 import { useSharedLocation } from '@/hooks/useSharedLocation'
+import { useSunNotifications } from '@/hooks/useSunNotifications'
 import { useFeature } from '@/store/settingsStore'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
@@ -35,6 +36,8 @@ export default function App() {
   const { data: yearData, isLoading: yearLoading } = useDaylightYear(coords)
   const compare = useCompare()
   useSharedLocation(setLocation)
+  const notificationsOn = useFeature('notifications')
+  useSunNotifications(location, today?.utcOffsetSeconds, notificationsOn)
 
   useEffect(() => {
     if (geo.status === 'success' && !location) {
